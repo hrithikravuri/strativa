@@ -104,9 +104,9 @@ export class CompletionStation extends Station {
 
     // ——— type — billboarded above the table so the orbit can always read it ———
     const t1 = makeText(STORY.completion.lines[0], { size: 1.45, color: C.ink })
-    t1.position.set(-0.5, 13.2, -6)
+    t1.position.set(-0.5, 11.4, -6)
     const t2 = makeGradientText(STORY.completion.lines[1], { size: 2.1 })
-    t2.position.set(0, 10.7, -6)
+    t2.position.set(0, 9.0, -6)
     ;(this as any).typeLines = [t1, t2]
     this.group.add(t1, t2)
 

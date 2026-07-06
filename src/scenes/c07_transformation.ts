@@ -147,6 +147,7 @@ export class TransformationStation extends Station {
       size: 0.4, color: C.ink, font: FONT_MONO, letterSpacing: 0.32, opacity: 0.5,
     })
     label.position.set(0, 1.2, 8.5)
+    ;(this as any).floorLabel = label
     this.group.add(label)
     const haze = makeHazeCard(0xe8e6f8, 190, 52, 0.5)
     haze.position.set(0, 10, -60)
@@ -221,6 +222,7 @@ export class TransformationStation extends Station {
     const bm = this.beam.material as MeshBasicMaterial
     bm.opacity = smooth(0.84, 0.95, l) * (0.75 + Math.sin(time * 5) * 0.2)
 
+    ;((this as any).floorLabel as any).quaternion.copy(this.engine.camera.quaternion)
     for (const r of this.rings) r.rotation.z += dt * (r as any).userData.spin
   }
 }

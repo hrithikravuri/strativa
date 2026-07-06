@@ -57,14 +57,14 @@ export class StructureStation extends Station {
     const roles = STORY.structure.roles
     const layout: Array<[number, number, number, number, BlockDef['kind'], string?]> = [
       // x, y, z, size, kind, role
-      [-1.3, 2.2, -1.3, 2.4, 'porcelain', roles[0]],
-      [1.35, 2.2, -1.25, 2.35, 'glass'],
-      [-1.25, 2.2, 1.35, 2.3, 'porcelain', roles[1]],
-      [1.3, 2.2, 1.3, 2.4, 'porcelain'],
-      [-1.25, 4.5, -1.3, 2.2, 'glass', roles[2]],
-      [1.3, 4.45, -1.3, 2.25, 'porcelain'],
-      [-1.3, 4.5, 1.3, 2.3, 'porcelain', roles[3]],
-      [1.25, 4.5, 1.25, 2.2, 'glass'],
+      [-1.75, 2.2, -1.75, 2.4, 'porcelain', roles[0]],
+      [1.8, 2.2, -1.7, 2.35, 'glass'],
+      [-1.7, 2.2, 1.8, 2.3, 'porcelain', roles[1]],
+      [1.75, 2.2, 1.75, 2.4, 'porcelain'],
+      [-1.7, 4.5, -1.75, 2.2, 'glass', roles[2]],
+      [1.75, 4.45, -1.75, 2.25, 'porcelain'],
+      [-1.75, 4.5, 1.75, 2.3, 'porcelain', roles[3]],
+      [1.7, 4.5, 1.7, 2.2, 'glass'],
       [-0.02, 6.6, -0.02, 2.5, 'porcelain', roles[4]],
       [0, 8.75, 0, 1.9, 'hero'],
     ]
@@ -114,10 +114,10 @@ export class StructureStation extends Station {
     })
 
     // ——— type — billboarded above the tower (readable through the whole orbit) ———
-    const t1 = makeText(STORY.structure.lines[0], { size: 1.5, color: C.ink })
-    t1.position.set(-0.5, 14.6, 0)
-    const t2 = makeGradientText(STORY.structure.lines[1], { size: 2.0 })
-    t2.position.set(0, 12.2, 0)
+    const t1 = makeText(STORY.structure.lines[0], { size: 1.35, color: C.ink })
+    t1.position.set(-0.5, 11.6, 0)
+    const t2 = makeGradientText(STORY.structure.lines[1], { size: 1.8 })
+    t2.position.set(0, 9.6, 0)
     ;(this as any).typeLines = [t1, t2]
     this.group.add(t1, t2)
 

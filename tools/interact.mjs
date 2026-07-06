@@ -37,11 +37,13 @@ console.log('dial open ✓')
 await page.keyboard.press('Escape')
 await new Promise((r) => setTimeout(r, 400))
 
-// 2 — bridge careers panel
-await page.evaluate(() => window.__app.snapTo(0.84))
-await new Promise((r) => setTimeout(r, 1600))
-await page.click('[data-panel="careers"]')
-await new Promise((r) => setTimeout(r, 900))
+// 2 — careers panel (opened from the chapter-10 contact block)
+await page.evaluate(() => window.__app.snapTo(0.97))
+await new Promise((r) => setTimeout(r, 1400))
+await page.evaluate(() => window.__app.snapTo(0.97))
+await new Promise((r) => setTimeout(r, 2600))
+await page.click('#open-careers')
+await new Promise((r) => setTimeout(r, 1200))
 await page.screenshot({ path: join(OUT, 'ui_careers.png') })
 console.log('careers panel ✓')
 
@@ -63,7 +65,7 @@ await page.keyboard.press('Escape')
 
 // 4 — contact submit
 await page.evaluate(() => window.__app.snapTo(0.98))
-await new Promise((r) => setTimeout(r, 1800))
+await new Promise((r) => setTimeout(r, 2400))
 await page.type('#cf-name', 'Jane Client')
 await page.type('#cf-email', 'jane@corp.com')
 await page.click('#contact-form button[type="submit"]')

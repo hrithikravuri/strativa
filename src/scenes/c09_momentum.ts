@@ -57,10 +57,10 @@ export class MomentumStation extends Station {
       // easing toward porcelain, every monolith still colour-tagged
       const lead = i < 8
       const col = new Color(C.spectrum[(1 + i) % 9])
-      const body2 = col.clone().lerp(new Color(0xfbfcff), lead ? 0 : 0.72)
+      const body2 = col.clone().lerp(new Color(0xfbfcff), lead ? 0 : 0.55)
       const bodyMat = porcelain({ color: body2.getHex(), roughness: lead ? 0.3 : 0.25 })
       bodyMat.emissive.copy(col)
-      bodyMat.emissiveIntensity = lead ? 0.34 : 0.08
+      bodyMat.emissiveIntensity = lead ? 0.34 : 0.13
       const body = new Mesh(dGeo, bodyMat)
       g.add(body)
 

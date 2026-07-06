@@ -96,10 +96,10 @@ export class ClarityStation extends Station {
 
     // ——— type (upper-center, clear of the DOM copy at left) ———
     const l1 = makeText(STORY.clarity.lines[0], { size: 1.9, color: C.ink })
-    l1.position.set(2.5, 10.0, -20)
+    l1.position.set(2.5, 9.2, -20)
     l1.curveRadius = 17
     const l2 = makeGradientText(STORY.clarity.lines[1], { size: 1.35 })
-    l2.position.set(2.8, 7.9, -21)
+    l2.position.set(2.8, 7.15, -21)
     l2.curveRadius = 18
     this.typeGroup.add(l1, l2)
     this.group.add(this.typeGroup)
