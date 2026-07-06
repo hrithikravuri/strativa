@@ -27,8 +27,35 @@ page.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE ERROR
 await page.goto('http://localhost:4294/?debug', { waitUntil: 'networkidle0', timeout: 60000 })
 await page.waitForFunction(() => !document.getElementById('loader'), { timeout: 90000 }).catch(() => {})
 
-await page.evaluate(() => window.__app.snapTo(0.98))
+// replicate the interact test order: careers panel + apply flow first
+await page.evaluate(() => window.__app.snapTo(0.97))
+await new Promise((r) => setTimeout(r, 1400))
+await page.evaluate(() => window.__app.snapTo(0.97))
 await new Promise((r) => setTimeout(r, 2600))
+await page.click('#open-careers')
+await new Promise((r) => setTimeout(r, 1200))
+await page.click('.role-item')
+await new Promise((r) => setTimeout(r, 500))
+await page.type('#ap-name', 'Test Candidate')
+await page.type('#ap-email', 'test@example.com')
+await page.click('#ap-next')
+await new Promise((r) => setTimeout(r, 400))
+await page.click('#ap-next')
+await new Promise((r) => setTimeout(r, 400))
+await page.click('#ap-next')
+await new Promise((r) => setTimeout(r, 500))
+await page.keyboard.press('Escape')
+await new Promise((r) => setTimeout(r, 800))
+
+await page.evaluate(() => window.__app.snapTo(0.98))
+await new Promise((r) => setTimeout(r, 2400))
+
+// instrument: what is at the button point at click time?
+await page.evaluate(() => {
+  const btn = document.querySelector('#contact-form button[type="submit"]')
+  window.__clicked = 0
+  btn.addEventListener('click', () => { window.__clicked++ })
+})
 
 const pre = await page.evaluate(() => {
   const blk = document.getElementById('blk-contact')
@@ -56,6 +83,8 @@ const post = await page.evaluate(() => ({
   okHidden: document.getElementById('contact-ok')?.hidden,
   nameVal: document.getElementById('cf-name')?.value,
   active: document.activeElement?.id,
+  clicked: window.__clicked,
+  panelOpen: window.__app.state.panelOpen,
 }))
 console.log('POST:', JSON.stringify(post))
 
