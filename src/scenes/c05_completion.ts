@@ -46,7 +46,7 @@ export class CompletionStation extends Station {
       depthWrite: false, fog: false,
     } as any))
     seams.rotation.x = -Math.PI / 2
-    seams.position.y = 1.86
+    seams.position.y = 3.62
     seams.renderOrder = 2
     this.group.add(seams)
     // glowing seam layer that ignites at the click
@@ -55,7 +55,7 @@ export class CompletionStation extends Station {
       blending: AdditiveBlending, depthWrite: false, fog: false, toneMapped: false,
     } as any))
     this.seamPulse.rotation.x = -Math.PI / 2
-    this.seamPulse.position.y = 1.87
+    this.seamPulse.position.y = 3.63
     this.seamPulse.renderOrder = 3
     this.group.add(this.seamPulse)
 
@@ -64,12 +64,12 @@ export class CompletionStation extends Station {
     const socket = new Mesh(new ShapeGeometry(keyShape(), 24), socketMat)
     socket.rotation.x = -Math.PI / 2
     socket.scale.setScalar(1.45)
-    socket.position.set(0, 1.875, 0)
+    socket.position.set(0, 3.64, 0)
     socket.renderOrder = 2
     this.group.add(socket)
     this.socketGlow = makeGlowSprite(9, 'rgba(196,181,253,0.9)', 'rgba(139,92,246,0.4)', 'rgba(139,92,246,0)')
     this.socketGlow.rotation.x = -Math.PI / 2
-    this.socketGlow.position.set(0, 1.9, 0)
+    this.socketGlow.position.set(0, 3.66, 0)
     this.group.add(this.socketGlow)
 
     // ——— the missing piece — the key laid flat, now reading as a puzzle piece ———
@@ -91,10 +91,10 @@ export class CompletionStation extends Station {
     for (const [x, z, s] of [[-9, -5, 1], [8, 4, 1.15], [-6, 7, 0.9], [10, -6, 1]] as const) {
       const tile = new Mesh(new ExtrudeGeometry(roundedRect(3.3, 3.3, 0.5), { depth: 0.5, bevelEnabled: false }), tileMat)
       tile.rotation.x = -Math.PI / 2
-      tile.position.set(x, 2.0, z)
+      tile.position.set(x, 3.66, z)
       this.group.add(tile)
       const f = new Mesh(getFigurineGeometry('low'), wMat)
-      f.position.set(x, 2.5, z)
+      f.position.set(x, 4.2, z)
       f.scale.setScalar(1.5 * s)
       f.rotation.y = Math.atan2(-x, -z)
       f.castShadow = true
@@ -102,13 +102,12 @@ export class CompletionStation extends Station {
       this.group.add(f)
     }
 
-    // ——— type ———
+    // ——— type — billboarded above the table so the orbit can always read it ———
     const t1 = makeText(STORY.completion.lines[0], { size: 1.45, color: C.ink })
-    t1.position.set(-1, 11.8, -24)
-    t1.curveRadius = 18
+    t1.position.set(-0.5, 13.2, -6)
     const t2 = makeGradientText(STORY.completion.lines[1], { size: 2.1 })
-    t2.position.set(0, 9.2, -25)
-    t2.curveRadius = 19
+    t2.position.set(0, 10.7, -6)
+    ;(this as any).typeLines = [t1, t2]
     this.group.add(t1, t2)
 
     // garnish + atmosphere
@@ -133,17 +132,17 @@ export class CompletionStation extends Station {
       const u = l / 0.62
       const e = u * u * (3 - 2 * u)
       const ang = -0.75 + e * 1.0
-      const r = 24 - 9 * e
-      this.w(Math.sin(ang) * r, 11 - 4.2 * e, Math.cos(ang) * r, out.pos)
-      this.w(0, 1.8, 0, out.look)
+      const r = 25 - 9 * e
+      this.w(Math.sin(ang) * r, 12.5 - 4.5 * e, Math.cos(ang) * r, out.pos)
+      this.w(0, 3.2, 0, out.look)
       out.fov = 46
       out.roll = 0.012 * (1 - e)
     } else {
       // settle to a low hero 3/4 as the piece clicks home
       const u = (l - 0.62) / 0.38
       const e = u * u * (3 - 2 * u)
-      this.w(5.5 + 2 * e, 6.2 - 1.8 * e, 13 - 2.5 * e, out.pos)
-      this.w(0, 1.9, 0, out.look)
+      this.w(5.5 + 2 * e, 7.4 - 1.6 * e, 14.5 - 2.5 * e, out.pos)
+      this.w(0, 3.3, 0, out.look)
       out.fov = 45
     }
   }
@@ -156,7 +155,7 @@ export class CompletionStation extends Station {
     // the approach path stays clear of the camera axis
     const hover = smooth(0.0, 0.5, l)
     const drop = smooth(0.5, 0.75, l)
-    const y = 8.6 - hover * 5.1 - drop * 1.6
+    const y = 10.4 - hover * 5.1 - drop * 1.55 // ends ~3.75, flush with the tabletop
     this.piece.position.set(
       (1 - drop) * (5.5 - hover * 4.2 + Math.sin(time * 0.7) * 0.35),
       y,
@@ -180,9 +179,11 @@ export class CompletionStation extends Station {
     const pulse = smooth(0.75, 0.9, l)
     ;(this.seamPulse.material as MeshBasicMaterial).opacity = pulse * (0.55 + Math.sin(time * 3.2) * 0.18)
 
+    for (const tl of ((this as any).typeLines ?? [])) tl.quaternion.copy(this.engine.camera.quaternion)
+
     // watchers turn toward the click; breathe
     this.watchers.forEach((f, i) => {
-      f.position.y = 2.5 + Math.sin(time * 1.2 + i * 1.7) * 0.04
+      f.position.y = 4.2 + Math.sin(time * 1.2 + i * 1.7) * 0.04
     })
     for (const r of this.rings) r.rotation.z += dt * (r as any).userData.spin
   }

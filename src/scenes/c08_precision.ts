@@ -119,9 +119,9 @@ export class PrecisionStation extends Station {
       const label = makeText(s.name.toUpperCase(), {
         size: 0.86, font: FONT_MONO, color: 0xffffff, letterSpacing: 0.16, anchorX: 'left',
       })
-      label.outlineWidth = 0.06
-      label.outlineColor = 0x1b2050
-      label.outlineOpacity = 0.85
+      label.outlineWidth = 0.075
+      label.outlineColor = 0x11142e
+      label.outlineOpacity = 1
       label.rotation.x = -Math.PI / 2
       label.position.y = 0.3
       this.fanGroup.add(label)

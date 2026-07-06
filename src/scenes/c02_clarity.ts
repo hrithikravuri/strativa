@@ -40,6 +40,11 @@ export class ClarityStation extends Station {
   private typeGroup = new Group()
 
   build(): void {
+    // lensPos/lensTarget live in WORLD coords (the crowd shader wants world xz) —
+    // seed them at this station's origin or the lens flies in from station 0
+    this.lensTarget.set(this.ox + 1.5, 0, 3)
+    this.lensPos.copy(this.lensTarget)
+
     this.floor = makeFloor(240, { grid: 0.35, cell: 1.35, glow: C.indigo }) as any
     this.group.add(this.floor)
     this.group.add(makeShadowCatcher(150, 0.13))
@@ -91,10 +96,10 @@ export class ClarityStation extends Station {
 
     // ——— type (upper-center, clear of the DOM copy at left) ———
     const l1 = makeText(STORY.clarity.lines[0], { size: 1.9, color: C.ink })
-    l1.position.set(2.5, 11.6, -20)
+    l1.position.set(2.5, 10.0, -20)
     l1.curveRadius = 17
     const l2 = makeGradientText(STORY.clarity.lines[1], { size: 1.35 })
-    l2.position.set(2.8, 9.4, -21)
+    l2.position.set(2.8, 7.9, -21)
     l2.curveRadius = 18
     this.typeGroup.add(l1, l2)
     this.group.add(this.typeGroup)

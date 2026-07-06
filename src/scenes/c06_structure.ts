@@ -1,5 +1,6 @@
 import {
-  Group, Mesh, MeshBasicMaterial, PlaneGeometry, Raycaster, Vector2, Vector3,
+  Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, PlaneGeometry, Raycaster,
+  Vector2, Vector3,
 } from 'three'
 import { CamPose } from '../core/Engine'
 import { Station } from '../core/SceneManager'
@@ -88,7 +89,14 @@ export class StructureStation extends Station {
     heroMat.uniforms.uMinY.value = 7.4
     heroMat.uniforms.uMaxY.value = 9.8
     this.defs.forEach((d) => {
-      const mat = d.kind === 'hero' ? heroMat : d.kind === 'glass' ? violetGlass(0.5) : porcelain({ color: 0xfbfcff, roughness: 0.3 })
+      const mat = d.kind === 'hero'
+        ? heroMat
+        : d.kind === 'glass'
+          ? new MeshPhysicalMaterial({
+              color: 0x9d8cf4, roughness: 0.12, metalness: 0, transparent: true, opacity: 0.62,
+              clearcoat: 0.8, clearcoatRoughness: 0.15, envMapIntensity: 1.1, depthWrite: false,
+            })
+          : porcelain({ color: 0xfbfcff, roughness: 0.3 })
       const m = new Mesh(makeBlockGeometry(d.size, 0.12), mat)
       m.castShadow = d.kind !== 'glass'
       m.position.copy(d.from)
@@ -105,15 +113,12 @@ export class StructureStation extends Station {
       }
     })
 
-    // ——— type — placed where the END of the orbit frames it with the tower ———
+    // ——— type — billboarded above the tower (readable through the whole orbit) ———
     const t1 = makeText(STORY.structure.lines[0], { size: 1.5, color: C.ink })
-    t1.position.set(-6, 13.4, -20)
-    t1.rotation.y = 0.35
-    t1.curveRadius = 19
+    t1.position.set(-0.5, 14.6, 0)
     const t2 = makeGradientText(STORY.structure.lines[1], { size: 2.0 })
-    t2.position.set(-5, 11, -21)
-    t2.rotation.y = 0.35
-    t2.curveRadius = 20
+    t2.position.set(0, 12.2, 0)
+    ;(this as any).typeLines = [t1, t2]
     this.group.add(t1, t2)
 
     // depth dressing
@@ -207,6 +212,7 @@ export class StructureStation extends Station {
     const hits = this.ray.intersectObjects(meshes, false)
     this.hovered = hits.length ? meshes.indexOf(hits[0].object as Mesh) : -1
 
+    for (const tl of ((this as any).typeLines ?? [])) tl.quaternion.copy(this.engine.camera.quaternion)
     for (const r of this.rings) r.rotation.z += dt * (r as any).userData.spin
     if (l > 0.985) this.engine.flash(0.3) // seal → cube
   }

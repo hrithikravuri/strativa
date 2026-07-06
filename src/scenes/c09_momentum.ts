@@ -53,20 +53,19 @@ export class MomentumStation extends Station {
       const s = i / (N_DOM - 1)
       const { x, z, tx, tz } = curve(s)
       const g = new Group()
-      // the first eight carry the spectrum — the boards paint the leading run
-      // in full saturated color, receding to porcelain
+      // the whole run carries the spectrum — strong at the start of the chain,
+      // easing toward porcelain, every monolith still colour-tagged
       const lead = i < 8
-      const bodyMat = porcelain({ color: lead ? C.spectrum[(1 + i) % 9] : 0xfbfcff, roughness: lead ? 0.3 : 0.25 })
-      if (lead) {
-        bodyMat.emissive.setHex(C.spectrum[(1 + i) % 9])
-        bodyMat.emissiveIntensity = 0.34
-      }
+      const col = new Color(C.spectrum[(1 + i) % 9])
+      const body2 = col.clone().lerp(new Color(0xfbfcff), lead ? 0 : 0.72)
+      const bodyMat = porcelain({ color: body2.getHex(), roughness: lead ? 0.3 : 0.25 })
+      bodyMat.emissive.copy(col)
+      bodyMat.emissiveIntensity = lead ? 0.34 : 0.08
       const body = new Mesh(dGeo, bodyMat)
       g.add(body)
 
       // spectrum edge light — glowing rims on both faces
-      const col = new Color(C.spectrum[i % 9])
-      const rimMat = new MeshBasicMaterial({ color: col, fog: false, toneMapped: false } as any)
+      const rimMat = new MeshBasicMaterial({ color: new Color(C.spectrum[i % 9]), fog: false, toneMapped: false } as any)
       for (const fx of [0.26, -0.26]) {
         for (const fz of [1.06, -1.06]) {
           const rim = new Mesh(edgeGeo, rimMat)
@@ -140,12 +139,13 @@ export class MomentumStation extends Station {
       const pz = z + tx * 7.2
       g.position.set(px, -5.5, pz)
       g.lookAt(this.ox + x, 2, z)
+      g.rotateY(Math.PI) // text faces the camera side, not the run
       this.group.add(g)
       this.panes.push({ g, idx: i })
     })
 
     // ——— type painted on the floor along the run ———
-    const t1 = makeText(STORY.momentum.lines[0], { size: 2.6, color: C.ink, opacity: 0.34 })
+    const t1 = makeText(STORY.momentum.lines[0], { size: 2.6, color: C.ink, opacity: 0.5 })
     t1.rotation.set(-Math.PI / 2, 0, 0.42)
     t1.position.set(4, 0.05, 13)
     const t2 = makeGradientText(STORY.momentum.lines[1], { size: 2.6 }, C.signal, 0xf97316)

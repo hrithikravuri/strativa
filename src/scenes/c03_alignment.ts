@@ -115,13 +115,18 @@ export class AlignmentStation extends Station {
 
     // ——— the far gate (chapter 4's door, previewed for continuity) ———
     this.gate = new Group()
-    const arch = new Mesh(new BoxGeometry(11, 15, 1.2), porcelain({ color: 0xf1f2f9, roughness: 0.35 }))
-    arch.position.y = 7.5
-    const holeGlow = new Mesh(new TorusGeometry(1.7, 0.12, 12, 48), new MeshBasicMaterial({
+    const arch = new Mesh(new BoxGeometry(14, 16, 1.2), porcelain({ color: 0xf1f2f9, roughness: 0.35 }))
+    arch.position.y = 8
+    // a dark doorway so the destination reads against the porcelain
+    const doorway = new Mesh(new PlaneGeometry(4.6, 9.5), new MeshBasicMaterial({
+      color: 0x1b1743, fog: false,
+    } as any))
+    doorway.position.set(0, 4.75, 0.62)
+    const holeGlow = new Mesh(new TorusGeometry(1.7, 0.14, 12, 48), new MeshBasicMaterial({
       color: C.violet, transparent: true, opacity: 0.9, fog: false, toneMapped: false,
     } as any))
     holeGlow.position.set(0, 6.4, 0.7)
-    this.gate.add(arch, holeGlow)
+    this.gate.add(arch, doorway, holeGlow)
     this.gate.position.set(0, 0, -72)
     this.group.add(this.gate)
 

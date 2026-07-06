@@ -157,9 +157,9 @@ export class TransformationStation extends Station {
   }
 
   camera(l: number, out: CamPose): void {
-    // one continuous orbit — finishing where the violet face and beam aim at ch8
+    // one continuous orbit — finishing ON the violet (+X) face, where the beam fires
     const e = l * l * (3 - 2 * l)
-    const ang = Math.PI * 0.78 - e * Math.PI * 1.1
+    const ang = Math.PI * 1.15 - e * Math.PI * 0.8
     const r = 15.5 - 3.5 * e
     this.w(Math.sin(ang) * r, 4 + 3.4 * e, Math.cos(ang) * r, out.pos)
     this.w(0, CUBE_Y - 0.4 + 0.4 * e, 0, out.look)

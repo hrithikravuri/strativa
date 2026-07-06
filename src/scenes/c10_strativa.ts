@@ -98,7 +98,7 @@ export class StrativaStation extends Station {
         map: chipTexture(w.replace('.', ''), '#4f46e5', '#8b5cf6'), transparent: true,
         fog: false, toneMapped: false, depthWrite: false, opacity: 0,
       } as any))
-      chip.position.set((i - 1) * 5.2, 3.4, -0.5 - Math.abs(i - 1))
+      chip.position.set((i - 1) * 5.2 - 2.2, 3.4, -0.5 - Math.abs(i - 1))
       chip.renderOrder = 4
       this.words.push(chip)
       this.group.add(chip)
@@ -166,11 +166,11 @@ export class StrativaStation extends Station {
       out.fov = 47 - 2 * e
       out.roll = 0.014 * (1 - e)
     } else {
-      // hold — the world slows to a stop; form on the right, mark on the left
+      // hold — the world slows to a stop; the mark drifts left as the form arrives
       const u = (l - 0.5) / 0.5
       const e = u * u * (3 - 2 * u)
       this.w(-6.5 - 1.5 * e, 5.6, 12.5 + 1 * e, out.pos)
-      this.w(0.5 - 1 * e, 6.3, -6, out.look)
+      this.w(0.5 + 2.6 * e, 6.3, -6, out.look)
       out.fov = 45
     }
   }
@@ -212,6 +212,7 @@ export class StrativaStation extends Station {
       const on = smooth(0.3 + i * 0.07, 0.44 + i * 0.07, l)
       ;(w.material as MeshBasicMaterial).opacity = on * 0.95
       w.position.y = 3.4 + Math.sin(time * 0.9 + i * 2.1) * 0.1
+      w.position.x = ((i - 1) * 5.2 - 2.2)
       w.quaternion.copy(this.engine.camera.quaternion)
     })
 
