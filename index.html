@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Strativa — We don't search. We select.</title>
+  <meta name="description" content="Strativa Tech Solutions — strategic IT staffing, consulting and project delivery. We don't search. We select. The right talent unlocks everything." />
+  <meta property="og:title" content="Strativa — The Right One" />
+  <meta property="og:description" content="Strategic IT staffing & solutions. One right hire changes everything." />
+  <meta name="theme-color" content="#F4F5F9" />
+  <link rel="preload" href="/fonts/ArchivoBlack.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href="/fonts/SpaceGrotesk.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href="/fonts/Inter.ttf" as="font" type="font/ttf" crossorigin />
+</head>
+<body>
+  <!-- WebGL world -->
+  <canvas id="gl"></canvas>
+
+  <!-- Scroll length driver -->
+  <div id="scroll-space" aria-hidden="true"></div>
+
+  <!-- DOM overlay (HUD, copy blocks, panels) -->
+  <div id="overlay"></div>
+
+  <!-- Loader -->
+  <div id="loader" role="status" aria-label="Loading Strativa">
+    <div class="loader-inner">
+      <svg class="loader-mark" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="lgrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#4F46E5"/><stop offset="1" stop-color="#8B5CF6"/>
+          </linearGradient>
+          <clipPath id="fillclip"><rect id="fillrect" x="0" y="100" width="100" height="100"/></clipPath>
+        </defs>
+        <path class="mark-ghost" d="M63 12 L30 12 Q18 12 18 24 L18 40 Q18 52 30 52 L58 52 Q66 52 66 58 Q66 64 58 64 L20 88 L70 88 Q82 88 82 76 L82 60 Q82 48 70 48 L42 48 Q34 48 34 42 Q34 36 42 36 L80 12 Z"/>
+        <path class="mark-fill" clip-path="url(#fillclip)" d="M63 12 L30 12 Q18 12 18 24 L18 40 Q18 52 30 52 L58 52 Q66 52 66 58 Q66 64 58 64 L20 88 L70 88 Q82 88 82 76 L82 60 Q82 48 70 48 L42 48 Q34 48 34 42 Q34 36 42 36 L80 12 Z"/>
+      </svg>
+      <div class="loader-word">STRATIVA</div>
+      <div class="loader-sub">TECH SOLUTIONS</div>
+      <div class="loader-pct" id="loader-pct">0</div>
+      <div class="loader-tag">GATHERING LIGHT</div>
+    </div>
+  </div>
+
+  <!-- Semantic content for SEO / no-JS / assistive tech -->
+  <div id="seo-root" class="visually-hidden"></div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

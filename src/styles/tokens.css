@@ -1,0 +1,48 @@
+/* ————— Strativa design tokens (Blueprint §5) ————— */
+:root {
+  --porcelain: #f4f5f9;
+  --paper: #ffffff;
+  --ink: #0b102e;
+  --abyss: #070a1f;
+  --indigo: #4f46e5;
+  --violet: #8b5cf6;
+  --signal: #3b82f6;
+
+  /* spectrum — earned at S7 climax */
+  --sp-1: #22d3ee; --sp-2: #3b82f6; --sp-3: #4f46e5; --sp-4: #8b5cf6;
+  --sp-5: #c026d3; --sp-6: #ec4899; --sp-7: #f43f5e; --sp-8: #f97316; --sp-9: #f59e0b;
+
+  --grad: linear-gradient(100deg, var(--indigo), var(--violet));
+  --grad-spectrum: linear-gradient(100deg, var(--sp-2), var(--sp-4), var(--sp-6), var(--sp-8));
+
+  --font-display: 'Archivo Black', 'Arial Black', sans-serif;
+  --font-text: 'Inter V', 'Inter', system-ui, sans-serif;
+  --font-mono: 'Space Grotesk V', 'Space Grotesk', monospace;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --z-canvas: 1;
+  --z-overlay: 10;
+  --z-hud: 20;
+  --z-panel: 30;
+  --z-dial: 40;
+  --z-loader: 50;
+  --z-cursor: 60;
+}
+
+@font-face {
+  font-family: 'Archivo Black';
+  src: url('/fonts/ArchivoBlack.ttf') format('truetype');
+  font-weight: 900; font-display: swap;
+}
+@font-face {
+  font-family: 'Inter V';
+  src: url('/fonts/Inter.ttf') format('truetype-variations');
+  font-weight: 100 900; font-display: swap;
+}
+@font-face {
+  font-family: 'Space Grotesk V';
+  src: url('/fonts/SpaceGrotesk.ttf') format('truetype-variations');
+  font-weight: 300 700; font-display: swap;
+}
