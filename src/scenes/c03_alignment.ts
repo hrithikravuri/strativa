@@ -6,7 +6,7 @@ import { CamPose } from '../core/Engine'
 import { Station } from '../core/SceneManager'
 import { state } from '../core/Bus'
 import {
-  chipTexture, chrome, dialTexture, getFigurineGeometry, makeFloor, makeGradientText,
+  chipTexture, chrome, dialTexture, getFigurineGeometry, gradientGlowMaterial, makeFloor, makeGradientText,
   makeHazeCard, makeMist, makeOrbitRing, makeShadowCatcher, makeText, porcelain,
   violetGlass, C, FONT_MONO,
 } from '../materials/Palette'
