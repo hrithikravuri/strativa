@@ -236,8 +236,13 @@ export class Engine {
     this.camera.rotateZ(this.curRoll + breathRoll)
     this.camera.translateY(Math.sin(t * 0.27) * 0.05 * breath)
 
-    if (Math.abs(this.camera.fov - this.curFov) > 0.01) {
-      this.camera.fov = this.curFov
+    // portrait recomposition: widen the view so hero objects don't crop —
+    // every chapter is authored for landscape framing
+    const aspect = this.camera.aspect
+    const fovBoost = aspect < 0.9 ? 1.24 : aspect < 1.2 ? 1.1 : 1
+    const wantFov = Math.min(70, this.curFov * fovBoost)
+    if (Math.abs(this.camera.fov - wantFov) > 0.01) {
+      this.camera.fov = wantFov
       this.camera.updateProjectionMatrix()
     }
 
