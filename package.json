@@ -1,12 +1,12 @@
 {
-  "name": "strativa",
+  "name": "strativa-fable",
   "version": "1.0.0",
-  "description": "",
+  "description": "Strativa — From Uncertainty to Certainty (Fable build)",
   "main": "index.js",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview --port 4173"
+    "preview": "vite preview --port 4274"
   },
   "keywords": [],
   "author": "",

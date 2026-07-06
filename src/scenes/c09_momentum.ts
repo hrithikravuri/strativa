@@ -1,6 +1,6 @@
 import {
-  BoxGeometry, CanvasTexture, Color, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  PlaneGeometry, SRGBColorSpace,
+  BoxGeometry, CanvasTexture, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry,
+  SRGBColorSpace,
 } from 'three'
 import { CamPose } from '../core/Engine'
 import { Station } from '../core/SceneManager'
@@ -10,12 +10,13 @@ import {
   porcelain, violetGlass, C, FONT_MONO,
 } from '../materials/Palette'
 import { Blocks } from '../ui/Blocks'
-import { CASCADE } from '../data/content'
+import { MOMENTUM_STATS, STORY } from '../data/content'
 
 const N_DOM = 24
-const KEYSTONES = [4, 8, 12, 16, 20]
+const KEYSTONES = [5, 10, 15, 20]
+const IMPACTS = ['GROWTH', 'PROJECTS', 'INNOVATION', 'TRANSFORMATION']
 
-/** S-curve the cascade runs along */
+/** S-curve the run follows */
 function curve(s: number): { x: number; z: number; tx: number; tz: number } {
   const x = -6 + s * 52
   const z = Math.sin(s * Math.PI * 1.55) * 7.5
@@ -26,19 +27,22 @@ function curve(s: number): { x: number; z: number; tx: number; tz: number } {
 }
 
 /**
- * S8 · THE CASCADE — "One Right Move" (72–82%).
- * Scroll-scrubbed domino run · industry panes rise · counters · thump into the bridge deck.
+ * CH 9 · MOMENTUM — the domino (81.5–91%).
+ * The prism's nine colors edge-light a run of porcelain monoliths. One decision
+ * tips the first; GROWTH · PROJECTS · INNOVATION · TRANSFORMATION rise in its wake,
+ * and the counters ride the wave.
  */
-export class CascadeStation extends Station {
+export class MomentumStation extends Station {
   private dominoes: Group[] = []
   private panes: Array<{ g: Group; idx: number }> = []
-  private floor!: ReturnType<typeof makeFloor>
+  private floor!: any
   private thumped = false
   private counted = false
 
   build(): void {
-    this.floor = makeFloor(300, { grid: 0.2, cell: 2.6, circuit: 0.5, glow: C.violet })
+    this.floor = makeFloor(300, { grid: 0.2, cell: 2.6, circuit: 0.5, glow: C.violet }) as any
     this.group.add(this.floor)
+    this.group.add(makeShadowCatcher(180, 0.15))
 
     const dGeo = new BoxGeometry(0.5, 4.4, 2.4)
     dGeo.translate(0, 2.2, 0) // pivot at base
@@ -49,7 +53,7 @@ export class CascadeStation extends Station {
       const s = i / (N_DOM - 1)
       const { x, z, tx, tz } = curve(s)
       const g = new Group()
-      // V2: the first five dominoes carry the spectrum — color IS the depth cue
+      // the first five carry the spectrum — color earned from the prism
       const lead = i < 5
       const bodyMat = porcelain({ color: lead ? C.spectrum[2 + i] : 0xfbfcff, roughness: lead ? 0.3 : 0.25 })
       if (lead) {
@@ -59,7 +63,7 @@ export class CascadeStation extends Station {
       const body = new Mesh(dGeo, bodyMat)
       g.add(body)
 
-      // spectrum edge light — glowing rims on both faces (color earned from the prism)
+      // spectrum edge light — glowing rims on both faces
       const col = new Color(C.spectrum[i % 9])
       const rimMat = new MeshBasicMaterial({ color: col, fog: false, toneMapped: false } as any)
       for (const fx of [0.26, -0.26]) {
@@ -73,7 +77,7 @@ export class CascadeStation extends Station {
       }
 
       if (i === 0) {
-        // the S-branded first domino
+        // the S-branded first domino — the decision itself
         const c = document.createElement('canvas')
         c.width = c.height = 256
         const x2 = c.getContext('2d')!
@@ -92,21 +96,19 @@ export class CascadeStation extends Station {
       }
 
       g.position.set(x, 0, z)
-      // face along the curve tangent
       g.rotation.y = -Math.atan2(tz, tx)
-      g.children.forEach((ch) => { ch.castShadow = true }) // V2: long soft shadows
+      g.children.forEach((ch) => { ch.castShadow = true })
       this.dominoes.push(g)
       this.group.add(g)
     }
 
-    // V2 — depth dressing: shadows, second cascade on the horizon, haze bands
-    this.group.add(makeShadowCatcher(180, 0.15))
+    // depth dressing: a second run on the horizon, half fallen
     const farMat = porcelain({ color: 0xeceef7, roughness: 0.5 })
     for (let i = 0; i < 10; i++) {
       const fd = new Mesh(new BoxGeometry(0.5, 4.4, 2.4), farMat)
       fd.position.set(-10 + i * 6.5, 2.2, -34 - (i % 3) * 5)
       fd.rotation.y = 0.3
-      fd.rotation.z = i < 5 ? 0 : -1.2 // half already fallen — a story in the distance
+      fd.rotation.z = i < 5 ? 0 : -1.2
       this.group.add(fd)
     }
     const hz1 = makeHazeCard(0xf0e6e0, 220, 60, 0.55)
@@ -116,24 +118,23 @@ export class CascadeStation extends Station {
     ;(this as any).mist = mist
     this.group.add(mist)
 
-    // ——— industry panes ———
-    CASCADE.industries.forEach((ind, k) => {
+    // ——— impact panes rise behind the keystones ———
+    IMPACTS.forEach((word, k) => {
       const i = KEYSTONES[k]
       const s = i / (N_DOM - 1)
       const { x, z, tx, tz } = curve(s)
       const g = new Group()
       const pane = new Mesh(new PlaneGeometry(7.4, 4.2), violetGlass(0.24))
-      pane.material.side = 2
-      const title = makeText(ind.name.toUpperCase(), { size: 0.52, color: C.ink, anchorX: 'center' })
-      title.position.set(0, 0.9, 0.05)
-      const blurb = makeText(ind.blurb, {
-        size: 0.28, font: FONT_MONO, color: 0x3c4468, maxWidth: 6.4, align: 'center', letterSpacing: 0.04,
-      })
-      blurb.position.set(0, -0.2, 0.05)
-      const num = makeText(`0${k + 1}`, { size: 0.9, color: C.spectrum[(i) % 9], opacity: 0.9 })
+      ;(pane.material as any).side = 2
+      const title = makeText(word, { size: 0.78, color: C.ink, anchorX: 'center' })
+      title.position.set(0, 0.55, 0.05)
+      const num = makeText(`0${k + 1}`, { size: 0.9, color: C.spectrum[i % 9], opacity: 0.9 })
       num.position.set(-3.0, 1.3, 0.05)
-      g.add(pane, title, blurb, num)
-      // all panes on the N+ side of the curve (camera travels on N−)
+      const sub = makeText('SET IN MOTION', {
+        size: 0.26, font: FONT_MONO, color: 0x3c4468, letterSpacing: 0.3,
+      })
+      sub.position.set(0, -0.55, 0.05)
+      g.add(pane, title, num, sub)
       const px = x - tz * 7.2
       const pz = z + tx * 7.2
       g.position.set(px, -5.5, pz)
@@ -142,11 +143,11 @@ export class CascadeStation extends Station {
       this.panes.push({ g, idx: i })
     })
 
-    // ——— type painted on the floor along the run (aligned to the camera's travel) ———
-    const t1 = makeText('ONE MOVE.', { size: 2.6, color: C.ink, opacity: 0.34 })
+    // ——— type painted on the floor along the run ———
+    const t1 = makeText(STORY.momentum.lines[0], { size: 2.6, color: C.ink, opacity: 0.34 })
     t1.rotation.set(-Math.PI / 2, 0, 0.42)
     t1.position.set(4, 0.05, 13)
-    const t2 = makeGradientText('ENDLESS IMPACT.', { size: 2.6 }, C.signal, 0xf97316)
+    const t2 = makeGradientText(STORY.momentum.lines[1], { size: 2.6 }, C.signal, 0xf97316)
     t2.rotation.set(-Math.PI / 2, 0, -0.5)
     t2.position.set(28, 0.05, -10)
     ;(t2 as any).fillOpacity = 0.75
@@ -164,21 +165,21 @@ export class CascadeStation extends Station {
     const s = Math.min(1, l * 1.06)
     const back = curve(Math.max(0, s - 0.09))
     const { tx, tz } = curve(s)
-    // N− side (opposite the panes), raised — racing the run
+    // opposite side from the panes, raised — racing the run
     this.w(back.x + tz * 6.2, 4.8 + l * 1.6, back.z - tx * 6.2, out.pos)
     const ahead = curve(Math.min(1, s + 0.13))
     this.w(ahead.x, 1.7, ahead.z, out.look)
     out.fov = 50 + 8 * l
-    out.roll = -0.02 * Math.sin(l * Math.PI) // race-cam bank
+    out.roll = -0.02 * Math.sin(l * Math.PI)
   }
 
   update(dt: number, time: number, l: number): void {
-    ;(this.floor as any).uniforms.uTime.value = time
+    this.floor.uniforms.uTime.value = time
     ;(this as any).mist.uniforms.uTime.value = time
 
     this.dominoes.forEach((g, i) => {
       const f = this.fallAt(i, l)
-      g.rotation.z = -f * 1.35 // tip forward around base (local z after yaw)
+      g.rotation.z = -f * 1.35
     })
 
     // panes rise as their keystone falls
@@ -188,22 +189,21 @@ export class CascadeStation extends Station {
       g.position.y += (target - g.position.y) * Math.min(1, dt * 3.2)
     })
 
-    // final thump → bridge deck handoff
+    // final thump → hands the story to the monogram
     const lastF = this.fallAt(N_DOM - 1, l)
     if (lastF > 0.9 && !this.thumped) {
       this.thumped = true
       this.engine.flash(0.3)
       bus.emit('sfx', 'thump')
-      const fu = (this.floor as any).uniforms
       const end = curve(1)
-      fu.uRipple.value.set(end.x, end.z, time, 1.2)
+      this.floor.uniforms.uRipple.value.set(end.x, end.z, time, 1.2)
     }
     if (lastF < 0.5) this.thumped = false
 
-    // counters fire once cascade is rolling
-    if (l > 0.25 && !this.counted) {
+    // counters fire once the cascade is rolling
+    if (l > 0.22 && !this.counted) {
       this.counted = true
-      document.querySelectorAll<HTMLElement>('#blk-cascade-counters [data-count2]').forEach((el) => {
+      document.querySelectorAll<HTMLElement>('#blk-momentum-counters [data-count2]').forEach((el) => {
         const target = parseInt(el.dataset.count2!, 10)
         const suffix = el.dataset.suffix ?? ''
         const t0 = performance.now()
@@ -218,23 +218,23 @@ export class CascadeStation extends Station {
   }
 }
 
-export function addCascadeBlocks(blocks: Blocks): void {
+export function addMomentumBlocks(blocks: Blocks): void {
   blocks.add({
-    id: 'cascade',
-    range: [0.725, 0.775],
+    id: 'momentum',
+    range: [0.822, 0.868],
     style: { left: '6vw', top: '16vh', maxWidth: '420px' },
     html: `
-      <div class="kicker">08 · THE CASCADE</div>
-      <h2 style="font-size: clamp(28px, 3vw, 42px)">${CASCADE.h[0]}<br><span class="g" style="background:linear-gradient(100deg,#3b82f6,#f97316);-webkit-background-clip:text;background-clip:text">${CASCADE.h[1]}</span></h2>
-      <p class="lead">${CASCADE.lead}</p>
+      <div class="kicker">09 · ${STORY.momentum.kicker}</div>
+      <h2 style="font-size: clamp(28px, 3vw, 42px)">ONE DECISION.<br><span class="g" style="background:linear-gradient(100deg,#3b82f6,#f97316);-webkit-background-clip:text;background-clip:text">ENDLESS IMPACT.</span></h2>
+      <p class="lead">${STORY.momentum.lead}</p>
     `,
     parallax: 16,
   })
   blocks.add({
-    id: 'cascade-counters',
-    range: [0.745, 0.818],
-    style: { left: '6vw', bottom: '9vh', maxWidth: '640px' },
-    html: `<div class="counters">${CASCADE.counters.map((c) => `
+    id: 'momentum-counters',
+    range: [0.838, 0.905],
+    style: { left: '6vw', bottom: '9vh', maxWidth: '680px' },
+    html: `<div class="counters">${MOMENTUM_STATS.map((c) => `
       <div class="chip">
         <div class="num"><span data-count2="${c.num}" data-suffix="${c.suffix}">0</span></div>
         <div class="lbl">${c.label}</div>

@@ -2,7 +2,7 @@ import './styles/tokens.css'
 import './styles/overlay.css'
 
 import { preloadFont } from 'troika-three-text'
-import { bus, state } from './core/Bus'
+import { state } from './core/Bus'
 import { detectQuality } from './core/Quality'
 import { Engine } from './core/Engine'
 import { ScrollDirector } from './core/ScrollDirector'
@@ -12,24 +12,23 @@ import { Loader } from './ui/Loader'
 import { Hud } from './ui/Hud'
 import { Blocks } from './ui/Blocks'
 import { Cursor } from './ui/Cursor'
-import { CHAPTERS } from './data/content'
+import { CHAPTERS, CONTACT } from './data/content'
 import { FONT_DISPLAY, FONT_MONO } from './materials/Palette'
 
-import { SeaStation, addSeaBlocks } from './scenes/s01_sea'
-import { StormStation, addStormBlocks } from './scenes/s02_storm'
-import { WaterlineStation, addWaterlineBlocks } from './scenes/s03_waterline'
-import { EngineStation, addEngineBlocks } from './scenes/s04_engine'
-import { AscentStation, addAscentBlocks } from './scenes/s05_ascent'
-import { BoardStation, addBoardBlocks } from './scenes/s06_board'
-import { PrismStation, addPrismBlocks } from './scenes/s07_prism'
-import { CascadeStation, addCascadeBlocks } from './scenes/s08_cascade'
-import { BridgeStation, addBridgeBlocks } from './scenes/s09_bridge'
-import { KeyStation, addKeyBlocks } from './scenes/s10_key'
+import { DiscoveryStation, addDiscoveryBlocks } from './scenes/c01_discovery'
+import { ClarityStation, addClarityBlocks } from './scenes/c02_clarity'
+import { AlignmentStation, addAlignmentBlocks } from './scenes/c03_alignment'
+import { ConnectionStation, addConnectionBlocks } from './scenes/c04_connection'
+import { CompletionStation, addCompletionBlocks } from './scenes/c05_completion'
+import { StructureStation, addStructureBlocks } from './scenes/c06_structure'
+import { TransformationStation, addTransformationBlocks } from './scenes/c07_transformation'
+import { PrecisionStation, addPrecisionBlocks } from './scenes/c08_precision'
+import { MomentumStation, addMomentumBlocks } from './scenes/c09_momentum'
+import { StrativaStation, addStrativaBlocks } from './scenes/c10_strativa'
 import { Dial } from './ui/Dial'
 import { Panels } from './ui/Panels'
 import { AudioEngine } from './ui/Audio'
 import { renderSeo } from './ui/Seo'
-import { CONTACT } from './data/content'
 
 // surface any boot failure on the loader instead of freezing silently
 window.addEventListener('error', (e) => {
@@ -50,7 +49,7 @@ const scenes = new SceneManager(engine)
 const mood = new MoodTrack(engine)
 const blocks = new Blocks(overlay)
 const cursor = new Cursor(document.body)
-const hud = new Hud(document.body, (t) => scroll.scrollToT(t))
+new Hud(document.body, (t) => scroll.scrollToT(t))
 
 // ——— font preload gates ———
 let fontsReady = 0
@@ -63,31 +62,31 @@ preloadFont({ font: FONT_MONO, characters: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789
   loader.set(0.2 + fontsReady * 0.3)
 })
 
-// ——— build the world ———
+// ——— build the world: ten chapters, one journey ———
 const r = (i: number) => CHAPTERS[i].range
 
-scenes.add(new SeaStation(engine, 0, r(0)))
-scenes.add(new StormStation(engine, 1, r(1)))
-scenes.add(new WaterlineStation(engine, 2, r(2)))
-scenes.add(new EngineStation(engine, 3, r(3)))
-scenes.add(new AscentStation(engine, 4, r(4)))
-scenes.add(new BoardStation(engine, 5, r(5)))
-scenes.add(new PrismStation(engine, 6, r(6)))
-scenes.add(new CascadeStation(engine, 7, r(7)))
-scenes.add(new BridgeStation(engine, 8, r(8)))
-scenes.add(new KeyStation(engine, 9, r(9)))
+scenes.add(new DiscoveryStation(engine, 0, r(0)))
+scenes.add(new ClarityStation(engine, 1, r(1)))
+scenes.add(new AlignmentStation(engine, 2, r(2)))
+scenes.add(new ConnectionStation(engine, 3, r(3)))
+scenes.add(new CompletionStation(engine, 4, r(4)))
+scenes.add(new StructureStation(engine, 5, r(5)))
+scenes.add(new TransformationStation(engine, 6, r(6)))
+scenes.add(new PrecisionStation(engine, 7, r(7)))
+scenes.add(new MomentumStation(engine, 8, r(8)))
+scenes.add(new StrativaStation(engine, 9, r(9)))
 loader.set(0.75)
 
-addSeaBlocks(blocks)
-addStormBlocks(blocks)
-addWaterlineBlocks(blocks)
-addEngineBlocks(blocks)
-addAscentBlocks(blocks)
-addBoardBlocks(blocks)
-addPrismBlocks(blocks)
-addCascadeBlocks(blocks)
-addBridgeBlocks(blocks)
-addKeyBlocks(blocks)
+addDiscoveryBlocks(blocks)
+addClarityBlocks(blocks)
+addAlignmentBlocks(blocks)
+addConnectionBlocks(blocks)
+addCompletionBlocks(blocks)
+addStructureBlocks(blocks)
+addTransformationBlocks(blocks)
+addPrecisionBlocks(blocks)
+addMomentumBlocks(blocks)
+addStrativaBlocks(blocks)
 
 // ——— global UI ———
 new Dial(document.body, engine, (t) => scroll.scrollToT(t))
@@ -106,7 +105,7 @@ footer.innerHTML = `
   <div class="f-col" style="text-align:right">
     <a href="mailto:${CONTACT.email}">${CONTACT.email}</a>
     <span>${CONTACT.phone}</span>
-    <span>BUILT WITH OBSESSION · THE RIGHT ONE</span>
+    <span>FROM UNCERTAINTY TO CERTAINTY · BUILT WITH OBSESSION</span>
   </div>`
 document.body.appendChild(footer)
 blocks.add({

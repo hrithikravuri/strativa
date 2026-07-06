@@ -22,7 +22,7 @@ export class Hud {
     this.root.className = 'hud'
     this.root.innerHTML = `
       <div class="hud-top">
-        <a class="brand" href="#sea" aria-label="Strativa home">
+        <a class="brand" href="#discovery" aria-label="Strativa home">
           <span class="brand-logo">${logoSVG(false)}</span>
           <span>
             <div class="brand-name">${BRAND.name}</div>
@@ -38,7 +38,7 @@ export class Hud {
         </div>
       </div>
       <div class="rail" role="navigation" aria-label="Chapters"></div>
-      <div class="chapter-label">01 · THE SEA</div>
+      <div class="chapter-label">01 · DISCOVERY</div>
       <div class="scroll-hint"><span>SCROLL TO EXPLORE</span></div>
     `
     parent.appendChild(this.root)

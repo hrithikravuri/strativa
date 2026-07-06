@@ -20,7 +20,7 @@ const server = createServer((req, res) => {
   res.setHeader('Content-Type', MIME[extname(file)] ?? 'application/octet-stream')
   res.end(readFileSync(file))
 })
-await new Promise((r) => server.listen(4199, r))
+await new Promise((r) => server.listen(4291, r))
 
 const mobile = process.argv.includes('--mobile')
 const points = process.argv.slice(2).filter((a) => a !== '--mobile').map(Number)
@@ -40,7 +40,7 @@ if (mobile) {
 page.on('console', (m) => { if (m.type() === 'error') console.log('PAGE ERROR:', m.text().slice(0, 300)) })
 page.on('pageerror', (e) => console.log('PAGE EXCEPTION:', String(e).slice(0, 500)))
 
-await page.goto('http://localhost:4199/?debug', { waitUntil: 'networkidle0', timeout: 60000 })
+await page.goto('http://localhost:4291/?debug', { waitUntil: 'networkidle0', timeout: 60000 })
 // wait for loader to finish
 await page.waitForFunction(() => !document.getElementById('loader'), { timeout: 90000 }).catch(() => console.log('loader still present'))
 await new Promise((r) => setTimeout(r, 800))

@@ -17,11 +17,12 @@ export class AudioEngine {
       if (on) this.start()
       this.fadeMaster(on ? 0.5 : 0)
     })
-    bus.on('darkact', (dark: boolean) => {
+    bus.on('spectrum', (on: boolean) => {
+      // the earned spectrum lifts the bed — barely conscious, but felt
       if (!this.ctx) return
       const t = this.ctx.currentTime
-      this.noiseFilter?.frequency.linearRampToValueAtTime(dark ? 240 : 900, t + 1.2)
-      this.droneA?.frequency.linearRampToValueAtTime(dark ? 41.2 : 55, t + 1.5)
+      this.noiseFilter?.frequency.linearRampToValueAtTime(on ? 1150 : 900, t + 1.2)
+      this.droneA?.frequency.linearRampToValueAtTime(on ? 58.3 : 55, t + 1.5)
     })
     bus.on('panel', (which: string | null) => this.duck(!!which))
     bus.on('dial', (open: boolean) => this.duck(open))
@@ -106,6 +107,8 @@ export class AudioEngine {
       case 'prism': [523, 659, 784, 988, 1175].forEach((f, i) => this.tone(f, 0.8, 0.06, 'sine', i * 0.09)); break
       case 'thump': this.tone(48, 0.6, 0.3, 'sine'); break
       case 'key': this.tone(140, 0.2, 0.2, 'square'); this.tone(96, 0.5, 0.22, 'triangle', 0.12); break
+      case 'click': this.tone(320, 0.12, 0.16, 'square'); this.tone(180, 0.3, 0.14, 'triangle', 0.04); break
+      case 'solve': [392, 494, 587, 784].forEach((f, i) => this.tone(f, 0.7, 0.07, 'sine', i * 0.08)); break
       case 'success': [660, 880, 1100].forEach((f, i) => this.tone(f, 0.6, 0.09, 'sine', i * 0.11)); break
     }
   }

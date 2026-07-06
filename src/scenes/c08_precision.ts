@@ -1,42 +1,46 @@
 import {
-  AdditiveBlending, BoxGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide,
-  EdgesGeometry, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial,
-  MeshPhysicalMaterial, PlaneGeometry, Raycaster, ShaderMaterial, Vector2,
+  AdditiveBlending, BoxGeometry, Color, CylinderGeometry, DoubleSide, EdgesGeometry,
+  Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshPhysicalMaterial,
+  PlaneGeometry, Raycaster, ShaderMaterial, Vector2,
 } from 'three'
 import { CamPose } from '../core/Engine'
 import { Station } from '../core/SceneManager'
 import { bus, state } from '../core/Bus'
 import {
-  getFigurineGeometry, makeFloor, makeGradientText, makeHazeCard, makeMist,
-  makeShadowCatcher, makeText, porcelain, violetGlass, C, FONT_MONO,
+  getFigurineGeometry, makeFloor, makeGlowSprite, makeGradientText, makeHazeCard,
+  makeMist, makeShadowCatcher, makeText, porcelain, violetGlass, C, FONT_MONO,
 } from '../materials/Palette'
 import { Blocks } from '../ui/Blocks'
-import { SERVICES } from '../data/content'
+import { EXPERTISE, STORY } from '../data/content'
 
 const FAN_TOTAL = 1.05 // radians of total spread
 const BAND_LEN = 42
 
 /**
- * S7 · THE PRISM — "Different Expertise. One Focused Outcome." (60–72%). CLIMAX.
- * White light splits into 9 service bands; the spectrum is earned here.
+ * CH 8 · PRECISION — the prism (70–81.5%). THE CLIMAX.
+ * The cube's single beam enters the glass and splits into nine disciplines.
+ * The spectrum is earned here (nav logo goes polychrome at 73.7%).
  * Hover/drag widens a band (accordion); ←/→ steps; DOM card syncs.
  */
-export class PrismStation extends Station {
+export class PrecisionStation extends Station {
   private prism!: Mesh
   private beam!: Mesh
   private bands: Array<{ mesh: Mesh; label: any; weight: number; targetW: number; color: Color }> = []
   private fanGroup = new Group()
-  private floor!: ReturnType<typeof makeFloor>
+  private floor!: any
   private ray = new Raycaster()
   private ndc = new Vector2()
   private ignited = false
   private activeBand = -1
   private cardEl: HTMLElement | null = null
   private walkers: Mesh[] = []
+  private flare!: Mesh
+  private shards: Mesh[] = []
 
   build(): void {
-    this.floor = makeFloor(300, { grid: 0.12, cell: 3, glow: C.violet })
+    this.floor = makeFloor(300, { grid: 0.12, cell: 3, glow: C.violet }) as any
     this.group.add(this.floor)
+    this.group.add(makeShadowCatcher(160, 0.12))
 
     // ——— the prism (3-sided cylinder = triangular prism) ———
     const useTransmission = this.engine.q.tier >= 2
@@ -59,20 +63,19 @@ export class PrismStation extends Station {
     )
     this.prism.add(edges)
 
-    // ——— incoming white beam (from the board / king, screen-left) ———
+    // ——— incoming beam (continues the cube's beam from the previous station, -X) ———
     this.beam = new Mesh(
-      new BoxGeometry(26, 0.16, 0.16),
-      new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, blending: AdditiveBlending, fog: false } as any),
+      new BoxGeometry(30, 0.18, 0.18),
+      new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, blending: AdditiveBlending, fog: false, toneMapped: false, depthWrite: false } as any),
     )
-    this.beam.position.set(-15, 3.4, 0)
+    this.beam.position.set(-17, 3.4, 0)
     this.group.add(this.beam)
 
     // ——— 9 spectral bands (wedges tapering out of the prism) ———
-    SERVICES.forEach((s, i) => {
+    EXPERTISE.forEach((s, i) => {
       const color = new Color(s.color)
       const geo = new PlaneGeometry(BAND_LEN, 1, 1, 1)
       geo.translate(BAND_LEN / 2, 0, 0)
-      // taper: near edge pinched to 4% width → wedge
       {
         const pos = geo.attributes.position
         for (let v = 0; v < pos.count; v++) {
@@ -102,7 +105,6 @@ export class PrismStation extends Station {
             float fade = 1.0 - smoothstep(0.55, 1.0, vUv.x) * 0.45;
             float edge = smoothstep(0.0, 0.1, vUv.y) * smoothstep(1.0, 0.9, vUv.y);
             float shimmer = 0.92 + 0.08 * sin(vUv.x * 40.0 - uTime * 2.2);
-            // hot core stripe decaying along the band
             float core = smoothstep(0.62, 0.5, abs(vUv.y - 0.5)) * (1.0 - vUv.x * 0.6);
             float a = head * fade * edge * shimmer * uOn * (0.94 + uHot * 0.06);
             vec3 col = uColor * (1.15 + uHot * 0.4) + vec3(1.0) * core * 0.38;
@@ -130,36 +132,21 @@ export class PrismStation extends Station {
     this.group.add(this.fanGroup)
 
     // ——— backdrop type (framed above the prism through the whole beat) ———
-    const t1 = makeText('DIFFERENT EXPERTISE.', { size: 1.9, color: C.ink })
+    const t1 = makeText(STORY.precision.lines[0], { size: 1.9, color: C.ink })
     t1.position.set(2, 12.4, -26)
     t1.rotation.z = 0.035
-    const t2 = makeGradientText('ONE FOCUSED OUTCOME.', { size: 1.9 }, C.signal, 0xec4899)
+    const t2 = makeGradientText(STORY.precision.lines[1], { size: 1.9 }, C.signal, 0xec4899)
     t2.position.set(4, 9.7, -26)
     t2.rotation.z = -0.03
     this.group.add(t1, t2)
 
-    // ignition flare at the split point (judge: "no emission source")
-    const fc = document.createElement('canvas')
-    fc.width = fc.height = 256
-    const fx = fc.getContext('2d')!
-    const fg = fx.createRadialGradient(128, 128, 2, 128, 128, 126)
-    fg.addColorStop(0, 'rgba(255,255,255,1)')
-    fg.addColorStop(0.25, 'rgba(255,244,235,0.8)')
-    fg.addColorStop(0.6, 'rgba(196,181,253,0.3)')
-    fg.addColorStop(1, 'rgba(196,181,253,0)')
-    fx.fillStyle = fg
-    fx.fillRect(0, 0, 256, 256)
-    const flare = new Mesh(new PlaneGeometry(10, 10), new MeshBasicMaterial({
-      map: new CanvasTexture(fc), transparent: true, opacity: 0, depthWrite: false,
-      blending: AdditiveBlending, fog: false, toneMapped: false,
-    } as any))
-    flare.position.set(2.4, 3.4, 0.5)
-    ;(this as any).flare = flare
-    this.group.add(flare)
+    // ignition flare at the split point
+    this.flare = makeGlowSprite(10, 'rgba(255,255,255,1)', 'rgba(255,244,235,0.8)', 'rgba(196,181,253,0)')
+    this.flare.position.set(2.4, 3.4, 0.5)
+    ;(this.flare.material as MeshBasicMaterial).opacity = 0
+    this.group.add(this.flare)
 
-    // ——— V2: depth dressing ———
-    this.group.add(makeShadowCatcher(160, 0.12))
-    // echo monoliths — smaller glass prisms receding on the horizon
+    // ——— depth dressing ———
     for (const [x, z, s, ry] of [[-24, -34, 0.55, 0.4], [18, -44, 0.8, 1.2], [-6, -58, 1.15, 2.1]] as const) {
       const echo = new Mesh(new CylinderGeometry(4.4, 4.4, 7.5, 3, 1), violetGlass(0.16))
       echo.position.set(x, 3.75 * s, z)
@@ -183,12 +170,11 @@ export class PrismStation extends Station {
       shard.position.set(6 + i * 4.5, 4 + (i % 3) * 2.2, 6 - (i % 2) * 9)
       shard.rotation.set(i, i * 2, 0)
       ;(shard as any).userData.spin = 0.1 + (i % 3) * 0.06
+      this.shards.push(shard)
       this.group.add(shard)
-      ;(this as any).shards = (this as any).shards || []
-      ;(this as any).shards.push(shard)
     }
 
-    // tiny team figurines walking the bands away from the prism (Blueprint S7 micro)
+    // tiny team figurines walking the bands away from the prism
     const walkerMat = porcelain({ color: 0xffffff, roughness: 0.4 })
     for (let i = 0; i < 12; i++) {
       const f = new Mesh(getFigurineGeometry('low'), walkerMat)
@@ -201,7 +187,7 @@ export class PrismStation extends Station {
 
     // keyboard stepping (a11y)
     window.addEventListener('keydown', (e) => {
-      if (state.chapterIndex !== 6) return
+      if (state.chapterIndex !== 7) return
       if (e.key === 'ArrowRight') this.setActive((this.activeBand + 1) % 9)
       if (e.key === 'ArrowLeft') this.setActive((this.activeBand + 8) % 9)
     })
@@ -209,7 +195,7 @@ export class PrismStation extends Station {
 
   deactivate(): void {
     super.deactivate()
-    this.setActive(-1) // never leak the band card into neighbouring scenes
+    this.setActive(-1) // never leak the band card into neighbouring chapters
   }
 
   private setActive(i: number): void {
@@ -218,8 +204,8 @@ export class PrismStation extends Station {
     if (!this.cardEl) this.cardEl = document.getElementById('band-card')
     if (this.cardEl) {
       if (i >= 0) {
-        const s = SERVICES[i]
-        this.cardEl.querySelector('.idx')!.textContent = `SERVICE 0${i + 1} / 09`
+        const s = EXPERTISE[i]
+        this.cardEl.querySelector('.idx')!.textContent = `EXPERTISE 0${i + 1} / 09`
         this.cardEl.querySelector('h3')!.textContent = s.name
         this.cardEl.querySelector('p')!.textContent = s.blurb
         ;(this.cardEl.querySelector('.bar') as HTMLElement).style.background = s.color
@@ -231,10 +217,10 @@ export class PrismStation extends Station {
   }
 
   camera(l: number, out: CamPose): void {
-    if (l < 0.33) {
+    if (l < 0.4) {
       // approach dolly: beam enters frame-left, prism silhouette right-of-center,
       // headline type framed above — the ignition must be SEEN, not grazed
-      const u = l / 0.33
+      const u = l / 0.4
       const e = u * u * (3 - 2 * u)
       this.w(-17 + 6 * e, 3.1 + 2.6 * e, 12 + 7 * e, out.pos)
       this.w(1.5 + 2 * e, 4.6 - 1 * e, -1, out.look)
@@ -242,7 +228,7 @@ export class PrismStation extends Station {
       out.roll = 0.014 * (1 - e)
     } else {
       // rise to the fan overview, then track along it
-      const u = (l - 0.33) / 0.67
+      const u = (l - 0.4) / 0.6
       const e = u * u * (3 - 2 * u)
       this.w(-6 + 24 * e, 14.5 + 3 * Math.sin(e * Math.PI), 17 - 7 * e, out.pos)
       this.w(8 + 13 * e, 0, -2 + 1 * e, out.look)
@@ -251,16 +237,16 @@ export class PrismStation extends Station {
   }
 
   update(dt: number, time: number, l: number): void {
-    ;(this.floor as any).uniforms.uTime.value = time
+    this.floor.uniforms.uTime.value = time
     ;(this as any).mist.uniforms.uTime.value = time
-    for (const sh of ((this as any).shards ?? []) as Mesh[]) {
+    for (const sh of this.shards) {
       sh.rotation.y += dt * (sh as any).userData.spin
       sh.position.y += Math.sin(time * 0.6 + sh.position.x) * 0.003
     }
     this.prism.rotation.y = Math.PI / 6 + Math.sin(time * 0.15) * 0.04
 
-    // ——— ignition at l≈0.17 (global 0.62) ———
-    const on = clamp((l - 0.14) / 0.08)
+    // ——— ignition at l≈0.32 (global 0.737 — the spectrum is earned) ———
+    const on = clamp((l - 0.28) / 0.09)
     if (on > 0.5 && !this.ignited) {
       this.ignited = true
       this.engine.flash(0.75)
@@ -271,21 +257,20 @@ export class PrismStation extends Station {
 
     // beam pulses toward the prism; flare blooms at the split point
     ;(this.beam.material as MeshBasicMaterial).opacity = 0.5 + 0.4 * Math.sin(time * 6) * (1 - on) + on * 0.45
-    const flare = (this as any).flare as Mesh
-    ;(flare.material as MeshBasicMaterial).opacity = on * (0.75 + Math.sin(time * 3.1) * 0.12)
-    flare.scale.setScalar(1 + on * 0.4 + Math.sin(time * 2.3) * 0.05)
-    flare.quaternion.copy(this.engine.camera.quaternion)
+    ;(this.flare.material as MeshBasicMaterial).opacity = on * (0.75 + Math.sin(time * 3.1) * 0.12)
+    this.flare.scale.setScalar(1 + on * 0.4 + Math.sin(time * 2.3) * 0.05)
+    this.flare.quaternion.copy(this.engine.camera.quaternion)
 
     // ——— accordion: hover raycast on bands ———
     this.ndc.set(state.pointer.x, state.pointer.y)
     this.ray.setFromCamera(this.ndc, this.engine.camera)
-    if (l > 0.3) {
+    if (l > 0.36) {
       const hits = this.ray.intersectObjects(this.bands.map((b) => b.mesh), false)
       if (hits.length) {
         const idx = this.bands.findIndex((b) => b.mesh === hits[0].object)
         if (idx !== this.activeBand) this.setActive(idx)
       }
-    } else if (this.activeBand !== -1 && l < 0.2) {
+    } else if (this.activeBand !== -1 && l < 0.25) {
       this.setActive(-1)
     }
 
@@ -301,7 +286,7 @@ export class PrismStation extends Station {
       const ang = acc + frac / 2
       acc += frac
       const stag = clamp((on - i * 0.06) * 3)
-      b.mesh.rotation.z = ang // plane rotated -x90 → z rotation = azimuth on floor
+      b.mesh.rotation.z = ang
       const width = Math.tan(frac / 2) * BAND_LEN * 0.9
       b.mesh.scale.set(stag, Math.max(0.001, width / 1), 1)
       const mu = (b.mesh.material as ShaderMaterial).uniforms
@@ -311,7 +296,7 @@ export class PrismStation extends Station {
 
       const lr = 13 + (i % 2) * 5.5
       b.label.position.set(Math.cos(ang) * lr, 0.3, -Math.sin(ang) * lr)
-      b.label.rotation.set(-Math.PI / 2, 0, ang) // XYZ: fan azimuth first, then tip flat
+      b.label.rotation.set(-Math.PI / 2, 0, ang)
       b.label.fillOpacity = stag * (this.activeBand === i ? 1 : 0.85)
     })
 
@@ -322,7 +307,7 @@ export class PrismStation extends Station {
       const ang = band.mesh.rotation.z
       const r = ud.off + ((time * ud.speed) % 9)
       const onW = (band.mesh.material as ShaderMaterial).uniforms.uOn.value as number
-      f.visible = onW > 0.6 && l > 0.3
+      f.visible = onW > 0.6 && l > 0.36
       f.position.set(Math.cos(ang) * r, 0, -Math.sin(ang) * r)
       f.rotation.y = -ang + Math.PI / 2
       f.position.y = Math.abs(Math.sin(time * 4 + ud.off)) * 0.03
@@ -332,15 +317,15 @@ export class PrismStation extends Station {
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x))
 
-export function addPrismBlocks(blocks: Blocks): void {
+export function addPrecisionBlocks(blocks: Blocks): void {
   blocks.add({
-    id: 'prism-kicker',
-    range: [0.6, 0.635],
+    id: 'precision-kicker',
+    range: [0.702, 0.742],
     style: { left: '6vw', top: '18vh', maxWidth: '430px' },
     html: `
-      <div class="kicker">07 · THE SPECTRUM</div>
+      <div class="kicker">08 · ${STORY.precision.kicker}</div>
       <h2 style="font-size: clamp(28px, 3vw, 42px)">ONE LIGHT.<br><span style="background:var(--grad-spectrum);-webkit-background-clip:text;background-clip:text;color:transparent">NINE DISCIPLINES.</span></h2>
-      <p class="lead">Hover the spectrum — every band is a Strativa practice, split from the same source: the right person.</p>
+      <p class="lead">${STORY.precision.lead}</p>
     `,
   })
   // persistent band detail card (populated by the scene)

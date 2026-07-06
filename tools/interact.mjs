@@ -16,7 +16,7 @@ const server = createServer((req, res) => {
   res.setHeader('Content-Type', MIME[extname(file)] ?? 'application/octet-stream')
   res.end(readFileSync(file))
 })
-await new Promise((r) => server.listen(4198, r))
+await new Promise((r) => server.listen(4292, r))
 
 const browser = await puppeteer.launch({
   headless: 'new',
@@ -25,7 +25,7 @@ const browser = await puppeteer.launch({
 const page = await browser.newPage()
 await page.setViewport({ width: 1440, height: 810 })
 page.on('pageerror', (e) => console.log('PAGE EXCEPTION:', String(e).slice(0, 300)))
-await page.goto('http://localhost:4198/?debug', { waitUntil: 'networkidle0', timeout: 60000 })
+await page.goto('http://localhost:4292/?debug', { waitUntil: 'networkidle0', timeout: 60000 })
 await page.waitForFunction(() => !document.getElementById('loader'), { timeout: 90000 }).catch(() => {})
 await new Promise((r) => setTimeout(r, 500))
 
