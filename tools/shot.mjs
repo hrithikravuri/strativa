@@ -45,13 +45,18 @@ await page.goto('http://localhost:4291/?debug', { waitUntil: 'networkidle0', tim
 await page.waitForFunction(() => !document.getElementById('loader'), { timeout: 90000 }).catch(() => console.log('loader still present'))
 await new Promise((r) => setTimeout(r, 800))
 
+const snap = (tt) => {
+  // deterministic snap exposed by ?debug
+  // @ts-ignore
+  if (window.__app) window.__app.snapTo(tt)
+  else window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * tt)
+}
 for (const t of T) {
-  await page.evaluate((tt) => {
-    // deterministic snap exposed by ?debug
-    // @ts-ignore
-    if (window.__app) window.__app.snapTo(tt)
-    else window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * tt)
-  }, t)
+  await page.evaluate(snap, t)
+  // snap again once the scene manager has written the new station's pose —
+  // otherwise the smoothed camera is caught mid-flight between stations
+  await new Promise((r) => setTimeout(r, 700))
+  await page.evaluate(snap, t)
   // let a few frames render
   await new Promise((r) => setTimeout(r, 1400))
   const name = `${mobile ? 'm' : 't'}${String(Math.round(t * 1000)).padStart(4, '0')}.png`

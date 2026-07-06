@@ -41,7 +41,7 @@ export class StructureStation extends Station {
   private hovered = -1
 
   build(): void {
-    this.floor = makeFloor(260, { grid: 0.28, cell: 1.8, circuit: 0.35, glow: C.indigo }) as any
+    this.floor = makeFloor(260, { grid: 0.42, cell: 1.8, circuit: 0.35, glow: C.indigo }) as any
     this.group.add(this.floor)
     this.group.add(makeShadowCatcher(160, 0.15))
 
@@ -105,12 +105,14 @@ export class StructureStation extends Station {
       }
     })
 
-    // ——— type ———
+    // ——— type — placed where the END of the orbit frames it with the tower ———
     const t1 = makeText(STORY.structure.lines[0], { size: 1.5, color: C.ink })
-    t1.position.set(-0.5, 12.6, -22)
+    t1.position.set(-6, 13.4, -20)
+    t1.rotation.y = 0.35
     t1.curveRadius = 19
     const t2 = makeGradientText(STORY.structure.lines[1], { size: 2.0 })
-    t2.position.set(0.5, 10.2, -23)
+    t2.position.set(-5, 11, -21)
+    t2.rotation.y = 0.35
     t2.curveRadius = 20
     this.group.add(t1, t2)
 
@@ -141,12 +143,12 @@ export class StructureStation extends Station {
 
   camera(l: number, out: CamPose): void {
     if (l < 0.78) {
-      // crane orbit ascending while the tower assembles
+      // crane orbit ascending while the tower assembles — settling frontal
       const u = l / 0.78
       const e = u * u * (3 - 2 * u)
-      const ang = 0.5 + e * 1.5
-      const r = 18.5 - 4.5 * e
-      this.w(Math.sin(ang) * r, 3.4 + 5.2 * e, Math.cos(ang) * r, out.pos)
+      const ang = 1.9 - e * 1.15
+      const r = 17.5 - 3.5 * e
+      this.w(Math.sin(ang) * r, 3.4 + 5 * e, Math.cos(ang) * r, out.pos)
       this.w(0, 2.6 + 3 * e, 0, out.look)
       out.fov = 45
       out.roll = 0.014 * Math.sin(e * Math.PI)
@@ -154,7 +156,7 @@ export class StructureStation extends Station {
       // pull back and center — the compaction into the cube must be seen whole
       const u = (l - 0.78) / 0.22
       const e = u * u * (3 - 2 * u)
-      this.w(Math.sin(2.0 - 0.4 * e) * 15, 8.6 - 2.4 * e, Math.cos(2.0 - 0.4 * e) * 15, out.pos)
+      this.w(Math.sin(0.75 - 0.15 * e) * 15, 8.4 - 2.2 * e, Math.cos(0.75 - 0.15 * e) * 15, out.pos)
       this.w(0, 5.2 - 0.6 * e, 0, out.look)
       out.fov = 45 + 2 * e
     }
@@ -185,10 +187,16 @@ export class StructureStation extends Station {
       if (d.chip) {
         const cm = d.chip.material as MeshBasicMaterial
         const on = arrive * (1 - compact)
-        cm.opacity = on * (this.hovered === i ? 1 : 0.82)
-        d.chip.position.set(m.position.x * 1.75 + (m.position.x === 0 ? 3.4 : 0), m.position.y + 0.15, m.position.z * 1.75)
+        cm.opacity = on * (this.hovered === i ? 1 : 0.9)
+        const px = m.position.x, pz = m.position.z
+        const rr = Math.max(1, Math.hypot(px, pz))
+        d.chip.position.set(
+          px + (px / rr) * 2.8 + (Math.abs(px) < 0.2 ? 3.6 : 0),
+          m.position.y + 1.15,
+          pz + (pz / rr) * 2.8,
+        )
         d.chip.quaternion.copy(this.engine.camera.quaternion)
-        d.chip.scale.setScalar(this.hovered === i ? 1.12 : 1)
+        d.chip.scale.setScalar(this.hovered === i ? 1.15 : 1.05)
       }
     })
 
@@ -218,7 +226,7 @@ export function addStructureBlocks(blocks: Blocks): void {
     style: { left: '6vw', bottom: '11vh', maxWidth: '430px' },
     html: `
       <div class="kicker">06 · ${STORY.structure.kicker}</div>
-      <h2 style="font-size: clamp(28px, 3vw, 42px)">BUILT BLOCK BY BLOCK.<br><span class="g">BUILT FOR IMPACT.</span></h2>
+      <h2 class="m-only" style="font-size: clamp(28px, 3vw, 42px)">BUILT BLOCK BY BLOCK.<br><span class="g">BUILT FOR IMPACT.</span></h2>
       <p class="lead">${STORY.structure.lead}</p>
     `,
     parallax: 18,

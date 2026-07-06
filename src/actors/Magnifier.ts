@@ -13,7 +13,7 @@ export class Magnifier {
     ring.rotation.x = Math.PI / 2
 
     const glassMat = new MeshPhysicalMaterial({
-      color: 0xbfb4ff, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.28,
+      color: 0xa99cff, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.45,
       clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 1.4, side: 2, depthWrite: false,
     })
     this.glass = new Mesh(new CylinderGeometry(radius * 0.96, radius * 0.96, 0.06, 48), glassMat)

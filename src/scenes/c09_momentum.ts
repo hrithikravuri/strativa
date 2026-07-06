@@ -46,19 +46,20 @@ export class MomentumStation extends Station {
 
     const dGeo = new BoxGeometry(0.5, 4.4, 2.4)
     dGeo.translate(0, 2.2, 0) // pivot at base
-    const edgeGeo = new PlaneGeometry(0.06, 4.2)
+    const edgeGeo = new PlaneGeometry(0.14, 4.2)
     edgeGeo.translate(0, 2.1, 0)
 
     for (let i = 0; i < N_DOM; i++) {
       const s = i / (N_DOM - 1)
       const { x, z, tx, tz } = curve(s)
       const g = new Group()
-      // the first five carry the spectrum — color earned from the prism
-      const lead = i < 5
-      const bodyMat = porcelain({ color: lead ? C.spectrum[2 + i] : 0xfbfcff, roughness: lead ? 0.3 : 0.25 })
+      // the first eight carry the spectrum — the boards paint the leading run
+      // in full saturated color, receding to porcelain
+      const lead = i < 8
+      const bodyMat = porcelain({ color: lead ? C.spectrum[(1 + i) % 9] : 0xfbfcff, roughness: lead ? 0.3 : 0.25 })
       if (lead) {
-        bodyMat.emissive.setHex(C.spectrum[2 + i])
-        bodyMat.emissiveIntensity = 0.28
+        bodyMat.emissive.setHex(C.spectrum[(1 + i) % 9])
+        bodyMat.emissiveIntensity = 0.34
       }
       const body = new Mesh(dGeo, bodyMat)
       g.add(body)
@@ -124,7 +125,7 @@ export class MomentumStation extends Station {
       const s = i / (N_DOM - 1)
       const { x, z, tx, tz } = curve(s)
       const g = new Group()
-      const pane = new Mesh(new PlaneGeometry(7.4, 4.2), violetGlass(0.24))
+      const pane = new Mesh(new PlaneGeometry(7.4, 4.2), violetGlass(0.42))
       ;(pane.material as any).side = 2
       const title = makeText(word, { size: 0.78, color: C.ink, anchorX: 'center' })
       title.position.set(0, 0.55, 0.05)
@@ -225,7 +226,7 @@ export function addMomentumBlocks(blocks: Blocks): void {
     style: { left: '6vw', top: '16vh', maxWidth: '420px' },
     html: `
       <div class="kicker">09 · ${STORY.momentum.kicker}</div>
-      <h2 style="font-size: clamp(28px, 3vw, 42px)">ONE DECISION.<br><span class="g" style="background:linear-gradient(100deg,#3b82f6,#f97316);-webkit-background-clip:text;background-clip:text">ENDLESS IMPACT.</span></h2>
+      <h2 class="m-only" style="font-size: clamp(28px, 3vw, 42px)">ONE DECISION.<br><span class="g" style="background:linear-gradient(100deg,#3b82f6,#f97316);-webkit-background-clip:text;background-clip:text">ENDLESS IMPACT.</span></h2>
       <p class="lead">${STORY.momentum.lead}</p>
     `,
     parallax: 16,

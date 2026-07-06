@@ -44,7 +44,7 @@ export class AlignmentStation extends Station {
     face.position.y = 0.76
     this.group.add(face)
     const dial = new Mesh(new PlaneGeometry(15.6, 15.6), new MeshBasicMaterial({
-      map: dialTexture(1024, 'rgba(11,16,46,0.34)', 'rgba(99,82,236,0.6)'),
+      map: dialTexture(1024, 'rgba(11,16,46,0.55)', 'rgba(99,82,236,0.85)'),
       transparent: true, depthWrite: false, fog: false,
     } as any))
     dial.rotation.x = -Math.PI / 2
@@ -59,7 +59,10 @@ export class AlignmentStation extends Station {
 
     // ——— the needle — violet glass diamond on a chrome pivot ———
     this.needle = new Group()
-    const half = new Mesh(new ConeGeometry(0.62, 6.6, 4), violetGlass(0.75))
+    const needleMat = gradientGlowMaterial(C.indigo, C.violet, 1.1, false)
+    needleMat.uniforms.uMinY.value = 0.9
+    needleMat.uniforms.uMaxY.value = 2.4
+    const half = new Mesh(new ConeGeometry(0.62, 6.6, 4), needleMat)
     half.rotation.x = Math.PI / 2
     half.rotation.y = Math.PI / 4
     half.scale.set(1, 1, 0.28)
@@ -86,7 +89,7 @@ export class AlignmentStation extends Station {
         map: chipTexture(label, i === 0 ? '#4f46e5' : '#8b5cf6', i === 0 ? '#3b82f6' : '#c026d3'),
         transparent: true, fog: false, toneMapped: false, depthWrite: false,
       } as any))
-      pill.position.set(i === 0 ? 0 : 0, 2.6, i === 0 ? -11.4 : 11.4)
+      pill.position.set(0, 2.4, i === 0 ? -10.2 : 10.2)
       pill.renderOrder = 4
       this.pills.push(pill)
       this.group.add(pill)
@@ -96,11 +99,12 @@ export class AlignmentStation extends Station {
       this.group.add(post)
     })
 
-    // ——— the route: glowing dashes racing toward the horizon gate ———
+    // ——— the route: saturated dashes racing toward the horizon gate ———
+    // (normal blending — additive glow disappears against a white world)
     for (let i = 0; i < 22; i++) {
       const d = new Mesh(new PlaneGeometry(0.5, 1.7), new MeshBasicMaterial({
         color: i % 3 === 0 ? C.violet : C.indigo, transparent: true, opacity: 0,
-        blending: AdditiveBlending, depthWrite: false, fog: false, toneMapped: false,
+        depthWrite: false, fog: false, toneMapped: false,
       } as any))
       d.rotation.x = -Math.PI / 2
       d.position.set(0, 0.05, -10.5 - i * 2.7)
@@ -155,10 +159,10 @@ export class AlignmentStation extends Station {
 
   camera(l: number, out: CamPose): void {
     if (l < 0.38) {
-      // top-down on the dial (circle-to-circle match-cut from the lens) → tilt out
+      // top-down on the whole instrument (circle continuity from the lens) → tilt out
       const u = l / 0.38
       const e = u * u * (3 - 2 * u)
-      this.w(0, 17.5 - 9.5 * e, 0.01 + 8.5 * e, out.pos)
+      this.w(0, 24.5 - 15 * e, 2 + 7 * e, out.pos)
       this.w(0, 1.2, -2.5 * e, out.look)
       out.fov = 46
     } else {

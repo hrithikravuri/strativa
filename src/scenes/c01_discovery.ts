@@ -50,12 +50,12 @@ export class DiscoveryStation extends Station {
     this.group.add(decal)
 
     // ——— the nebula — where every candidate is still just a distant light ———
-    this.nebula = new Mesh(new PlaneGeometry(26, 26), new MeshBasicMaterial({
+    this.nebula = new Mesh(new PlaneGeometry(24, 24), new MeshBasicMaterial({
       map: nebulaTexture(), transparent: true, depthWrite: false, fog: false, toneMapped: false,
     } as any))
-    this.nebula.position.set(-13, 16, -42)
+    this.nebula.position.set(-17, 19, -52)
     this.group.add(this.nebula)
-    this.nebulaGlow = makeGlowSprite(40, 'rgba(196,181,253,0.5)', 'rgba(139,92,246,0.22)', 'rgba(139,92,246,0)')
+    this.nebulaGlow = makeGlowSprite(34, 'rgba(196,181,253,0.5)', 'rgba(139,92,246,0.22)', 'rgba(139,92,246,0)')
     this.nebulaGlow.position.copy(this.nebula.position)
     this.nebulaGlow.position.z -= 1
     this.group.add(this.nebulaGlow)
@@ -80,7 +80,7 @@ export class DiscoveryStation extends Station {
 
     // the One — a star that already answers
     this.theOne = makeGlowSprite(3.4, 'rgba(255,255,255,1)', 'rgba(139,92,246,0.8)', 'rgba(79,70,229,0)')
-    this.theOne.position.set(-10, 15, -40)
+    this.theOne.position.set(-14, 18, -50)
     this.group.add(this.theOne)
 
     // ——— the lens portal — the exit door of chapter 1 ———
@@ -90,17 +90,17 @@ export class DiscoveryStation extends Station {
     } as any))
     this.group.add(this.lensPortal)
 
-    // ——— type as set design ———
+    // ——— type as set design (upper-center, clear of the DOM copy at lower-left) ———
     const l1 = makeText(STORY.discovery.lines[0], { size: 1.9, color: C.ink })
-    l1.position.set(-1.5, 10.6, -24)
+    l1.position.set(2.5, 13.4, -26)
     l1.curveRadius = 18
     const l2 = makeGradientText(STORY.discovery.lines[1], { size: 2.9 })
-    l2.position.set(-0.5, 7.6, -26)
+    l2.position.set(3.5, 10.3, -28)
     l2.curveRadius = 20
     const l3 = makeText(STORY.discovery.lines[2], {
       size: 0.44, color: C.ink, font: FONT_MONO, letterSpacing: 0.34, opacity: 0.62,
     })
-    l3.position.set(-0.5, 5.6, -24)
+    l3.position.set(3.5, 8.2, -26)
     this.typeGroup.add(l1, l2, l3)
     this.group.add(this.typeGroup)
 

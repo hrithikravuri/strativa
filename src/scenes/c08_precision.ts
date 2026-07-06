@@ -102,12 +102,12 @@ export class PrecisionStation extends Station {
             float head = smoothstep(0.0, 0.06, vUv.x);
             // bands stay SOLID along the walk (the boards show saturated strips,
             // not vapour) — only the last stretch breathes out
-            float fade = 1.0 - smoothstep(0.55, 1.0, vUv.x) * 0.45;
-            float edge = smoothstep(0.0, 0.1, vUv.y) * smoothstep(1.0, 0.9, vUv.y);
-            float shimmer = 0.92 + 0.08 * sin(vUv.x * 40.0 - uTime * 2.2);
+            float fade = 1.0 - smoothstep(0.55, 1.0, vUv.x) * 0.4;
+            float edge = smoothstep(0.0, 0.06, vUv.y) * smoothstep(1.0, 0.94, vUv.y);
+            float shimmer = 0.94 + 0.06 * sin(vUv.x * 40.0 - uTime * 2.2);
             float core = smoothstep(0.62, 0.5, abs(vUv.y - 0.5)) * (1.0 - vUv.x * 0.6);
-            float a = head * fade * edge * shimmer * uOn * (0.94 + uHot * 0.06);
-            vec3 col = uColor * (1.15 + uHot * 0.4) + vec3(1.0) * core * 0.38;
+            float a = min(1.0, head * fade * edge * shimmer * uOn * (1.08 + uHot * 0.06));
+            vec3 col = uColor * (1.25 + uHot * 0.4) + vec3(1.0) * core * 0.3;
             gl_FragColor = vec4(col, a);
           }`,
       })
@@ -321,7 +321,7 @@ export function addPrecisionBlocks(blocks: Blocks): void {
   blocks.add({
     id: 'precision-kicker',
     range: [0.702, 0.742],
-    style: { left: '6vw', top: '18vh', maxWidth: '430px' },
+    style: { left: '6vw', bottom: '12vh', maxWidth: '430px' },
     html: `
       <div class="kicker">08 · ${STORY.precision.kicker}</div>
       <h2 style="font-size: clamp(28px, 3vw, 42px)">ONE LIGHT.<br><span style="background:var(--grad-spectrum);-webkit-background-clip:text;background-clip:text;color:transparent">NINE DISCIPLINES.</span></h2>

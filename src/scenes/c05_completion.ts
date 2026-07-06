@@ -42,7 +42,7 @@ export class CompletionStation extends Station {
     slab.castShadow = true
     this.group.add(slab)
     const seams = new Mesh(new PlaneGeometry(30, 22), new MeshBasicMaterial({
-      map: jigsawTexture(9, 7, 'rgba(11,16,46,0.20)', 4), transparent: true,
+      map: jigsawTexture(9, 7, 'rgba(11,16,46,0.34)', 5), transparent: true,
       depthWrite: false, fog: false,
     } as any))
     seams.rotation.x = -Math.PI / 2
@@ -63,7 +63,7 @@ export class CompletionStation extends Station {
     const socketMat = new MeshBasicMaterial({ color: 0x191d46, fog: false } as any)
     const socket = new Mesh(new ShapeGeometry(keyShape(), 24), socketMat)
     socket.rotation.x = -Math.PI / 2
-    socket.scale.setScalar(1.7)
+    socket.scale.setScalar(1.45)
     socket.position.set(0, 1.875, 0)
     socket.renderOrder = 2
     this.group.add(socket)
@@ -82,7 +82,7 @@ export class CompletionStation extends Station {
     const inlay = new Mesh(new TorusGeometry(0.42, 0.09, 10, 40), violetGlass(0.8))
     inlay.position.set(-1.6, 0, 0.3)
     this.piece.add(pieceMesh, inlay)
-    this.piece.scale.setScalar(1.7)
+    this.piece.scale.setScalar(1.45)
     this.group.add(this.piece)
 
     // ——— surrounding pieces already in place: a few raised jigsaw tiles with figures ———
@@ -104,10 +104,10 @@ export class CompletionStation extends Station {
 
     // ——— type ———
     const t1 = makeText(STORY.completion.lines[0], { size: 1.45, color: C.ink })
-    t1.position.set(-1, 10.6, -20)
+    t1.position.set(-1, 11.8, -24)
     t1.curveRadius = 18
     const t2 = makeGradientText(STORY.completion.lines[1], { size: 2.1 })
-    t2.position.set(0, 8.1, -21)
+    t2.position.set(0, 9.2, -25)
     t2.curveRadius = 19
     this.group.add(t1, t2)
 
@@ -128,13 +128,14 @@ export class CompletionStation extends Station {
 
   camera(l: number, out: CamPose): void {
     if (l < 0.62) {
-      // out of the flood: high approach orbiting down toward the socket
+      // out of the flood: high approach orbiting down toward the socket —
+      // wide enough to hold the table, the descending piece and the sky type
       const u = l / 0.62
       const e = u * u * (3 - 2 * u)
-      const ang = -0.6 + e * 0.9
-      const r = 21 - 8 * e
-      this.w(Math.sin(ang) * r, 12.5 - 6.3 * e, Math.cos(ang) * r, out.pos)
-      this.w(0, 2.2, 0, out.look)
+      const ang = -0.75 + e * 1.0
+      const r = 24 - 9 * e
+      this.w(Math.sin(ang) * r, 11 - 4.2 * e, Math.cos(ang) * r, out.pos)
+      this.w(0, 1.8, 0, out.look)
       out.fov = 46
       out.roll = 0.012 * (1 - e)
     } else {
@@ -151,14 +152,18 @@ export class CompletionStation extends Station {
     this.floor.uniforms.uTime.value = time
     ;(this as any).mist.uniforms.uTime.value = time
 
-    // the piece descends (hover 0→0.5, drop 0.5→0.75, click)
+    // the piece glides in from upper-right, lays flat, then drops home —
+    // the approach path stays clear of the camera axis
     const hover = smooth(0.0, 0.5, l)
     const drop = smooth(0.5, 0.75, l)
-    const y = 9 - hover * 5.4 - drop * 1.53 // ends flush at slab top (~2.07 → 1.9 scaled)
-    this.piece.position.set(0, y, 0)
+    const y = 8.6 - hover * 5.1 - drop * 1.6
+    this.piece.position.set(
+      (1 - drop) * (5.5 - hover * 4.2 + Math.sin(time * 0.7) * 0.35),
+      y,
+      (1 - drop) * (2.5 - hover * 2.1),
+    )
     this.piece.rotation.x = -Math.PI / 2 * smooth(0.05, 0.4, l) // lays flat early
     this.piece.rotation.z = (1 - drop) * (0.3 + Math.sin(time * 0.8) * 0.1)
-    this.piece.position.x = (1 - drop) * Math.sin(time * 0.7) * 0.4
 
     if (drop > 0.96 && !this.clicked) {
       this.clicked = true
@@ -211,7 +216,7 @@ export function addCompletionBlocks(blocks: Blocks): void {
     style: { left: '6vw', top: '16vh', maxWidth: '440px' },
     html: `
       <div class="kicker">05 · ${STORY.completion.kicker}</div>
-      <h2 style="font-size: clamp(28px, 3vw, 42px)">WE DON'T FILL POSITIONS.<br><span class="g">WE COMPLETE TEAMS.</span></h2>
+      <h2 class="m-only" style="font-size: clamp(28px, 3vw, 42px)">WE DON'T FILL POSITIONS.<br><span class="g">WE COMPLETE TEAMS.</span></h2>
       <p class="lead">${STORY.completion.lead}</p>
     `,
     parallax: 18,

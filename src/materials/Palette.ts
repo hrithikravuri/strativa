@@ -388,6 +388,16 @@ export function nebulaTexture(size = 1024): CanvasTexture {
   vin.addColorStop(1, 'rgba(4,3,14,0.96)')
   x.fillStyle = vin
   x.fillRect(0, 0, size, size)
+  // cut the ALPHA to a soft circular edge — in open sky the nebula must read as a
+  // cloud of light, never as the square plane that carries it
+  x.globalCompositeOperation = 'destination-out'
+  const cut = x.createRadialGradient(h, h, size * 0.3, h, h, h)
+  cut.addColorStop(0, 'rgba(0,0,0,0)')
+  cut.addColorStop(0.72, 'rgba(0,0,0,0.55)')
+  cut.addColorStop(1, 'rgba(0,0,0,1)')
+  x.fillStyle = cut
+  x.fillRect(0, 0, size, size)
+  x.globalCompositeOperation = 'source-over'
   const tx = new CanvasTexture(c)
   tx.colorSpace = SRGBColorSpace
   tx.anisotropy = 8

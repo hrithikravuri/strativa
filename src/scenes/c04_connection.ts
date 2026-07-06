@@ -73,7 +73,7 @@ export class ConnectionStation extends Station {
     } as any))
     this.ring.position.set(0, 5.6, 0.78)
     this.group.add(this.ring)
-    this.doorGlow = makeGlowSprite(9, 'rgba(216,196,255,0.95)', 'rgba(139,92,246,0.5)', 'rgba(139,92,246,0)')
+    this.doorGlow = makeGlowSprite(7, 'rgba(216,196,255,0.95)', 'rgba(139,92,246,0.5)', 'rgba(139,92,246,0)')
     this.doorGlow.position.set(0, 5.4, 0.5)
     this.group.add(this.doorGlow)
     // dark backing so the hole reads as a hole until the flood
@@ -86,7 +86,7 @@ export class ConnectionStation extends Station {
     // ——— the key (the needle, reborn) ———
     // inner carries the aim (blade +X → -Z, into the wall); the outer group turns
     // about the blade axis so the bow spins like a real key.
-    const inner = makeKey(1.5)
+    const inner = makeKey(1.35)
     inner.rotation.y = Math.PI / 2
     this.key = new Group()
     this.key.add(inner)
@@ -131,12 +131,12 @@ export class ConnectionStation extends Station {
       out.fov = 45
       out.roll = 0.012 * (1 - e)
     } else if (l < 0.82) {
-      // close on the turn
+      // the turn — framed with the gate, not buried in the bow
       const u = (l - 0.55) / 0.27
       const e = u * u * (3 - 2 * u)
-      this.w(-5 + 3 * e, 5.8, 12.5 - 4.5 * e, out.pos)
-      this.w(0, 5.5, 1, out.look)
-      out.fov = 45 + 3 * e
+      this.w(-7 + 2.5 * e, 6.3, 15.5 - 3 * e, out.pos)
+      this.w(0, 5.4, 1.5, out.look)
+      out.fov = 45 + 2 * e
     } else {
       // align to the axis and pass THROUGH the keyhole into the flood
       const u = (l - 0.82) / 0.18
@@ -177,10 +177,10 @@ export class ConnectionStation extends Station {
     // the door answers: ring swells, violet light pours out, backing dissolves
     ;(this.ring.material as MeshBasicMaterial).opacity = 0.6 + turn * 0.4 + Math.sin(time * 3) * 0.07
     this.ring.scale.setScalar(1 + turn * 0.08)
-    const flood = smooth(0.72, 0.95, l)
+    const flood = smooth(0.74, 0.96, l)
     const gm = this.doorGlow.material as MeshBasicMaterial
-    gm.opacity = flood * (0.85 + Math.sin(time * 2.2) * 0.1)
-    this.doorGlow.scale.setScalar(1 + flood * 2.6)
+    gm.opacity = flood * (0.65 + Math.sin(time * 2.2) * 0.08)
+    this.doorGlow.scale.setScalar(1 + flood * 1.8)
     this.doorGlow.quaternion.copy(this.engine.camera.quaternion)
     ;(this.aperture.material as MeshBasicMaterial).opacity = 1 - flood
     if (l > 0.94) this.engine.flash(0.55) // portal whiteout into ch5
@@ -201,7 +201,7 @@ export function addConnectionBlocks(blocks: Blocks): void {
     style: { left: '6vw', top: '17vh', maxWidth: '430px' },
     html: `
       <div class="kicker">04 · ${STORY.connection.kicker}</div>
-      <h2 style="font-size: clamp(28px, 3vw, 42px)">THE RIGHT TALENT<br><span class="g">UNLOCKS</span> EVERYTHING.</h2>
+      <h2 class="m-only" style="font-size: clamp(28px, 3vw, 42px)">THE RIGHT TALENT<br><span class="g">UNLOCKS</span> EVERYTHING.</h2>
       <p class="lead">${STORY.connection.lead}</p>
     `,
     parallax: 18,

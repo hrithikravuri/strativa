@@ -30,7 +30,8 @@ export class ClarityStation extends Station {
   private ndc = new Vector2()
   private lensTarget = new Vector3(1.5, 0, 3)
   private lensPos = new Vector3(1.5, 0, 3)
-  private idleTime = 0
+  /** starts "found" — the story moment greets the visitor; interaction takes over on move */
+  private idleTime = 99
   private lastPointer = { x: 0, y: 0 }
   private chips: Mesh[] = []
   private caustic!: Mesh
@@ -88,12 +89,12 @@ export class ClarityStation extends Station {
       this.group.add(chip)
     })
 
-    // ——— type ———
+    // ——— type (upper-center, clear of the DOM copy at left) ———
     const l1 = makeText(STORY.clarity.lines[0], { size: 1.9, color: C.ink })
-    l1.position.set(0.5, 8.2, -17)
+    l1.position.set(2.5, 11.6, -20)
     l1.curveRadius = 17
     const l2 = makeGradientText(STORY.clarity.lines[1], { size: 1.35 })
-    l2.position.set(0.8, 6.2, -18)
+    l2.position.set(2.8, 9.4, -21)
     l2.curveRadius = 18
     this.typeGroup.add(l1, l2)
     this.group.add(this.typeGroup)
@@ -159,7 +160,9 @@ export class ClarityStation extends Station {
     this.lensPos.lerp(this.lensTarget, k)
 
     this.magnifier.group.position.set(this.lensPos.x - this.ox, 3.2 - centerPull * 0.7, this.lensPos.z)
-    this.magnifier.group.rotation.x = -centerPull * Math.PI / 2 * 0.88
+    // presented at a 3/4 tilt so the glass and rim catch the camera — a flat
+    // chrome ring reads as nothing against the porcelain
+    this.magnifier.group.rotation.x = -0.62 - centerPull * (Math.PI / 2 * 0.88 - 0.62)
     this.magnifier.update(time)
 
     this.crowd.setLens(this.lensPos.x, this.lensPos.z, 3.4)
@@ -192,7 +195,7 @@ export class ClarityStation extends Station {
       )
       chip.quaternion.copy(this.engine.camera.quaternion)
       const m = chip.material as MeshBasicMaterial
-      m.opacity = (0.25 + found * 0.75) * (1 - centerPull * 0.85)
+      m.opacity = (0.5 + found * 0.5) * (1 - centerPull * 0.85)
       const pop = ud.i === 0 ? 1 + found * 0.12 : 1
       chip.scale.setScalar(pop)
     })
@@ -212,7 +215,7 @@ export function addClarityBlocks(blocks: Blocks): void {
     style: { left: '6vw', top: '16vh', maxWidth: '430px' },
     html: `
       <div class="kicker">02 · ${STORY.clarity.kicker}</div>
-      <h2 style="font-size: clamp(30px, 3.4vw, 46px)">WE LOOK <span class="g">DEEPER.</span></h2>
+      <h2 class="m-only" style="font-size: clamp(30px, 3.4vw, 46px)">WE LOOK <span class="g">DEEPER.</span></h2>
       <p class="lead">${STORY.clarity.lead}</p>
     `,
     parallax: 20,

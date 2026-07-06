@@ -109,13 +109,14 @@ export class TransformationStation extends Station {
     this.cubeGroup.position.y = CUBE_Y
     this.group.add(this.cubeGroup)
 
-    // ——— the words — one per act of the solve ———
+    // ——— the words — one per act of the solve, billboarded so the orbiting
+    // camera can always read them ———
+    const anchors: Array<[number, number, number]> = [[-10.5, 9.8, 2], [0.5, 12.8, -2], [10.5, 9.8, 2]]
     STORY.transformation.lines.forEach((w, i) => {
       const t = i === 2
         ? makeGradientText(w, { size: 2.2 })
         : makeText(w, { size: 1.55, color: C.ink, opacity: 0.9 })
-      t.position.set(-9 + i * 9, 12.4 - i * 1.6, -20 - i * 2)
-      t.rotation.z = 0.025 - i * 0.025
+      t.position.set(...anchors[i])
       ;(t as any).fillOpacity = 0
       this.words.push(t)
       this.group.add(t)
@@ -197,10 +198,11 @@ export class TransformationStation extends Station {
     this.cubeGroup.position.y = CUBE_Y + Math.sin(time * 0.7) * 0.12
     this.cubeGroup.rotation.y = state.pointer.x * 0.1 * (1 - l) + Math.sin(time * 0.2) * 0.05 * (1 - l)
 
-    // words step in as their act completes
+    // words step in as their act completes; always facing the orbiting camera
     this.words.forEach((w, i) => {
       const on = smooth(0.1 + i * 0.24, 0.2 + i * 0.24, l)
       w.fillOpacity = on * (i === 2 ? 1 : 0.9)
+      w.quaternion.copy(this.engine.camera.quaternion)
       w.position.y += Math.sin(time * 0.5 + i) * 0.002
     })
 
@@ -239,7 +241,7 @@ export function addTransformationBlocks(blocks: Blocks): void {
     style: { left: '6vw', bottom: '11vh', maxWidth: '430px' },
     html: `
       <div class="kicker">07 · ${STORY.transformation.kicker}</div>
-      <h2 style="font-size: clamp(28px, 3vw, 42px)">COMPLEXITY.<br>ORGANIZED. <span class="g">SIMPLE.</span></h2>
+      <h2 class="m-only" style="font-size: clamp(28px, 3vw, 42px)">COMPLEXITY.<br>ORGANIZED. <span class="g">SIMPLE.</span></h2>
       <p class="lead">${STORY.transformation.lead}</p>
     `,
     parallax: 18,

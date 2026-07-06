@@ -151,7 +151,10 @@ export class Engine {
     this.composer = new EffectComposer(this.renderer, { frameBufferType: HalfFloatType })
     this.composer.addPass(new RenderPass(this.scene, this.camera))
     this.grade = new GradeEffect()
-    this.bloom = new BloomEffect({ intensity: 0.62, luminanceThreshold: 0.82, luminanceSmoothing: 0.22, mipmapBlur: true })
+    // threshold sits ABOVE the porcelain world's whites — bloom is reserved for
+    // true emissives; a lower threshold turns the whole frame into a milky veil
+    // that lifts ink type to grey.
+    this.bloom = new BloomEffect({ intensity: 0.18, luminanceThreshold: 0.94, luminanceSmoothing: 0.12, mipmapBlur: true })
     this.ca = new ChromaticAberrationEffect({ offset: new Vector2(0, 0), radialModulation: true, modulationOffset: 0.2 })
     this.vignette = new VignetteEffect({ offset: 0.28, darkness: 0.42 })
     const noise = new NoiseEffect({ blendFunction: BlendFunction.COLOR_DODGE })
@@ -277,7 +280,7 @@ export class Engine {
     dustMat.color.setHex(violet > 0.4 ? 0xa89bf2 : 0xbfc6e8)
     dustMat.opacity = 0.28 + violet * 0.3
     // bloom swells during the flood & the climaxes — but must not milk the porcelain
-    this.bloom.intensity = 0.4 + violet * 0.55
+    this.bloom.intensity = 0.18 + violet * 0.8
     this.grade.uPunch.value = 0.8 - violet * 0.35
   }
 

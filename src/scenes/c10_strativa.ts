@@ -89,7 +89,7 @@ export class StrativaStation extends Station {
 
     // ——— the one — small, certain, at the base of everything ———
     this.protagonist = new Protagonist(1.35)
-    this.protagonist.group.position.set(0, 1.1, -6)
+    this.protagonist.group.position.set(2.4, 1.1, -4.4)
     this.group.add(this.protagonist.group)
 
     // ——— STRATEGY · TALENT · TECHNOLOGY chips + the aligned line ———
@@ -98,7 +98,7 @@ export class StrativaStation extends Station {
         map: chipTexture(w.replace('.', ''), '#4f46e5', '#8b5cf6'), transparent: true,
         fog: false, toneMapped: false, depthWrite: false, opacity: 0,
       } as any))
-      chip.position.set((i - 1) * 4.6, 2.9, -1.5 - Math.abs(i - 1))
+      chip.position.set((i - 1) * 5.2, 3.4, -0.5 - Math.abs(i - 1))
       chip.renderOrder = 4
       this.words.push(chip)
       this.group.add(chip)
@@ -211,7 +211,7 @@ export class StrativaStation extends Station {
     this.words.forEach((w, i) => {
       const on = smooth(0.3 + i * 0.07, 0.44 + i * 0.07, l)
       ;(w.material as MeshBasicMaterial).opacity = on * 0.95
-      w.position.y = 2.9 + Math.sin(time * 0.9 + i * 2.1) * 0.1
+      w.position.y = 3.4 + Math.sin(time * 0.9 + i * 2.1) * 0.1
       w.quaternion.copy(this.engine.camera.quaternion)
     })
 
