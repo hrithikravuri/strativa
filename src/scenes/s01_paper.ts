@@ -20,7 +20,6 @@ export class PaperStation extends Station {
   private godray!: Mesh
   private skirt!: Mesh
   private floor!: ReturnType<typeof makeFloor>
-  private typeGroup: any[] = []
 
   build(): void {
     this.floor = makeFloor(260, { grid: 0.10, cell: 1.8, glow: C.indigo })
@@ -62,18 +61,7 @@ export class PaperStation extends Station {
     const mist = makeMist(120, 0xffffff, 0.2)
     ;(this as any).mist = mist
     this.group.add(mist)
-
-    // ——— the brief's typography, living inside the environment ———
-    const l1 = makeText('EVERY JOURNEY BEGINS', { size: 1.7, color: C.ink })
-    l1.position.set(0, 10.6, -20)
-    l1.curveRadius = 20
-    const l2 = makeGradientText('WITH ONE OPPORTUNITY.', { size: 2.15 })
-    l2.position.set(0, 8.1, -21)
-    l2.curveRadius = 20
-    l1.fillOpacity = 0
-    l2.fillOpacity = 0
-    this.typeGroup = [l1, l2]
-    this.group.add(l1, l2)
+    // (no typography here — the vortex is the wordless load-in)
   }
 
   camera(l: number, out: CamPose): void {
@@ -96,15 +84,15 @@ export class PaperStation extends Station {
       out.fov = 44 + 3 * Math.sin(e * Math.PI)
       out.roll = 0.02 * Math.sin(e * Math.PI)
     } else {
-      // the dive — down the throat of the vortex
+      // the plunge — spiral straight down the throat, all the way to the base
       const u = (l - 0.76) / 0.24
       const e = u * u * (3 - 2 * u)
-      const ang = 0.35 * Math.PI + e * 1.15 * Math.PI
-      const r = 27 - 24.5 * e
-      this.w(Math.cos(ang) * r, 11.5 + 6 * e - 12.5 * e * e, Math.sin(ang) * r, out.pos)
-      this.w(0, 10.2 - 8.4 * e, 0, out.look)
-      out.fov = 46 + 16 * e
-      out.roll = -0.04 * e
+      const ang = 0.35 * Math.PI + e * 0.75 * Math.PI // keep orbiting as we descend
+      const r = 27.2 * (1 - e) + 0.7                  // spiral inward to dead center
+      this.w(Math.cos(ang) * r, 11.5 - 10.6 * e, Math.sin(ang) * r, out.pos) // y 11.5 → 0.9
+      this.w(0, 10 - 10.8 * e, 0, out.look)           // look drops through the base (→ -0.8)
+      out.fov = 46 + 20 * e                           // widen as we punch through
+      out.roll = -0.05 * e
     }
   }
 
@@ -124,25 +112,6 @@ export class PaperStation extends Station {
     this.godray.rotation.y = time * 0.5
     this.skirt.rotation.y = -time * 1.4
     ;(this.skirt.material as MeshBasicMaterial).opacity = 0.15 * spawn
-
-    // typography breathes in with the vortex, bows out before the dive —
-    // billboarded so the orbiting camera always reads it square-on
-    const typeOn = smooth(0.42, 0.56, l) * (1 - smooth(0.70, 0.80, l))
-    const typeScale = Math.max(0.45, Math.min(1, (innerWidth / innerHeight) / 1.6))
-    for (const [i, t] of this.typeGroup.entries()) {
-      t.fillOpacity = typeOn
-      t.visible = typeOn > 0.01
-      t.scale.setScalar(typeScale)
-      t.quaternion.copy(this.engine.camera.quaternion)
-      t.position.y = (i === 0 ? 11.4 : 9.0) + Math.sin(time * 0.4 + i * 0.6) * 0.08
-      // hold the words between the camera and the funnel crown
-      const cam = this.engine.camera.position
-      const dx = cam.x - this.ox
-      const dz = cam.z
-      const d = Math.max(Math.hypot(dx, dz), 0.001)
-      t.position.x = -dx / d * 24
-      t.position.z = -dz / d * 24
-    }
 
     // the plunge pierces the veil — aberration + a breath of white at the seam
     if (l > 0.985) {

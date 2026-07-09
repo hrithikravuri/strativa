@@ -15,9 +15,7 @@ export class Intro {
   private running = false
   private dur = 6.4 // a very slow, unhurried spin before the dive
   /** where the intro deposits the visitor — early Chapter 02, the crowd reveal */
-  private landT = 0.105
-  /** t at the end of the slow gather (local l ≈ 0.6) before the dive begins */
-  private gatherT = 0.06
+  private landT = 0.104
 
   /** called once assets are ready (fonts + first frame + min dwell) */
   begin(): void {
@@ -44,13 +42,16 @@ export class Intro {
     this.onDone?.()
   }
 
-  /** monotonic: hold → very slow gather & spin → dive through the funnel → land */
+  /** monotonic: hold → very slow gather & spin → deliberate plunge to the
+   *  bottom of the funnel → punch through into Chapter 02 */
   private curve(p: number): number {
-    if (p < 0.12) return 0                                              // hold behind the veil
-    if (p < 0.74) return this.gatherT * ease((p - 0.12) / 0.62)         // slow gather + spin (62%)
-    return this.gatherT + (this.landT - this.gatherT) * easeIn((p - 0.74) / 0.26) // dive & land
+    const G = 0.062 // end of the slow gather   (local l ≈ 0.62, vortex fully formed)
+    const B = 0.10  // bottom of the funnel      (local l = 1.0)
+    if (p < 0.10) return 0                                      // hold behind the veil
+    if (p < 0.58) return G * ease((p - 0.10) / 0.48)            // very slow gather + spin
+    if (p < 0.94) return G + (B - G) * ease((p - 0.58) / 0.36)  // steady plunge — all the way down
+    return B + (this.landT - B) * ((p - 0.94) / 0.06)           // punch through into Chapter 02
   }
 }
 
 const ease = (x: number): number => x * x * (3 - 2 * x)
-const easeIn = (x: number): number => x * x * x
