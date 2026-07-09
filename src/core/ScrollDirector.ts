@@ -53,11 +53,12 @@ export class ScrollDirector {
     if (Math.abs(state.tRaw - state.t) < 0.00004) state.t = state.tRaw
   }
 
-  /** re-anchor to the top and resume scroll after the intro hands off */
-  release(): void {
-    this.lenis?.scrollTo(0, { immediate: true })
-    window.scrollTo(0, 0)
+  /** anchor to a given progress and resume scroll after the intro hands off */
+  release(t = 0): void {
     this.measure()
+    const target = t * this.limit
+    this.lenis?.scrollTo(target, { immediate: true })
+    window.scrollTo(0, target)
   }
 
   scrollToT(t: number, immediate = false): void {

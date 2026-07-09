@@ -1,6 +1,7 @@
 import { AdditiveBlending, CylinderGeometry, DoubleSide, Mesh, MeshBasicMaterial } from 'three'
 import { CamPose } from '../core/Engine'
 import { Station } from '../core/SceneManager'
+import { state } from '../core/Bus'
 import { PaperVortex } from '../actors/PaperVortex'
 import {
   makeContactShadow, makeFloor, makeGradientText, makeHazeCard, makeMist, makeText, C,
@@ -111,7 +112,10 @@ export class PaperStation extends Station {
     // dozens → hundreds → thousands
     const spawn = smooth(0.36, 0.80, l)
     const accel = smooth(0.76, 0.97, l)
-    this.vortex.update(dt, time, spawn, accel)
+    // during the load-in the vortex spins slowly & majestically; it only reaches
+    // full speed as the camera dives through the funnel (accel → 1)
+    const vdt = state.intro ? dt * (0.34 + 0.66 * accel) : dt
+    this.vortex.update(vdt, time, spawn, accel)
 
     // hero page hands its solitude to the storm (stays, but the world grows)
     this.vortex.motes.visible = l < 0.6

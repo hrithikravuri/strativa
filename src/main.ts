@@ -58,7 +58,7 @@ bus.on('loaded', () => intro.begin())
 intro.onDone = () => {
   document.documentElement.classList.remove('intro-lock')
   scroll.lenis?.start()
-  scroll.release()
+  scroll.release(state.t) // land where the intro left us (Chapter 02, the crowd)
   engine.snapCamera()
   document.body.classList.add('loaded')
 }
