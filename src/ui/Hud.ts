@@ -46,9 +46,12 @@ export class Hud {
     this.brandLogo = this.root.querySelector('.brand-logo')!
     this.chapterLabel = this.root.querySelector('.chapter-label')!
     const rail = this.root.querySelector('.rail')!
+    // Chapter 01 (the vortex) is the load-in, not a scroll section — skip it in nav
     CHAPTERS.forEach((c, i) => {
+      if (i === 0) return
       const b = document.createElement('button')
       b.setAttribute('aria-label', `${c.name}`)
+      b.dataset.idx = String(i)
       b.addEventListener('click', () => this.onJump(c.range[0] + 0.001))
       rail.appendChild(b)
       this.railBtns.push(b)
@@ -71,13 +74,14 @@ export class Hud {
       b.classList.toggle('open', open)
       b.setAttribute('aria-expanded', String(open))
     })
-    this.setChapter(0)
+    this.setChapter(1)
   }
 
   private setChapter(i: number): void {
     const c = CHAPTERS[i]
     this.chapterLabel.textContent = `${c.num} · ${c.name.toUpperCase()}`
-    this.railBtns.forEach((b, j) => b.classList.toggle('active', j === i))
-    this.root.classList.toggle('hide-hint', i > 0)
+    this.railBtns.forEach((b) => b.classList.toggle('active', Number(b.dataset.idx) === i))
+    // the hint invites the first scroll; it retires once past the landing chapter
+    this.root.classList.toggle('hide-hint', i > 1)
   }
 }

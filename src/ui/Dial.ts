@@ -12,7 +12,8 @@ export class Dial {
     this.el.className = 'dial'
     this.el.setAttribute('role', 'dialog')
     this.el.setAttribute('aria-label', 'Chapters')
-    this.el.innerHTML = `<div class="dial-list">${CHAPTERS.map((c, i) => `
+    // Chapter 01 (the vortex) is the load-in — omit it from the chapter menu
+    this.el.innerHTML = `<div class="dial-list">${CHAPTERS.map((c, i) => i === 0 ? '' : `
       <button class="dial-item" data-i="${i}">
         <span class="d-num">${c.num}</span>
         <span class="d-name">${c.name}</span>

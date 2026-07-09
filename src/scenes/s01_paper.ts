@@ -112,9 +112,9 @@ export class PaperStation extends Station {
     // dozens → hundreds → thousands
     const spawn = smooth(0.36, 0.80, l)
     const accel = smooth(0.76, 0.97, l)
-    // during the load-in the vortex spins slowly & majestically; it only reaches
-    // full speed as the camera dives through the funnel (accel → 1)
-    const vdt = state.intro ? dt * (0.34 + 0.66 * accel) : dt
+    // during the load-in the vortex drifts very slowly & majestically; it only
+    // reaches full speed as the camera dives through the funnel (accel → 1)
+    const vdt = state.intro ? dt * (0.18 + 0.82 * accel) : dt
     this.vortex.update(vdt, time, spawn, accel)
 
     // hero page hands its solitude to the storm (stays, but the world grows)

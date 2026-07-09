@@ -13,7 +13,7 @@ export class Intro {
   onDone?: () => void
   private p = 0
   private running = false
-  private dur = 4.2 // a slow, unhurried spin before the dive
+  private dur = 6.4 // a very slow, unhurried spin before the dive
   /** where the intro deposits the visitor — early Chapter 02, the crowd reveal */
   private landT = 0.105
   /** t at the end of the slow gather (local l ≈ 0.6) before the dive begins */

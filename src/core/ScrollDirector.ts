@@ -9,6 +9,18 @@ import { CHAPTERS } from '../data/content'
 export class ScrollDirector {
   lenis: Lenis | null = null
   private limit = 1
+  /** scrollable range starts here — Chapter 01 is the load-in, not a scroll section */
+  private floorT = 0
+
+  /** clamp the scrollable journey to [t, 1] (Chapter 01 becomes unreachable) */
+  setFloor(t: number): void { this.floorT = t }
+
+  /** page-scroll pixels for a target master-t, honouring the floor */
+  private yForT(t: number): number {
+    const denom = 1 - this.floorT
+    const u = denom <= 0 ? 0 : (t - this.floorT) / denom
+    return Math.min(1, Math.max(0, u)) * this.limit
+  }
 
   constructor() {
     if (!state.reducedMotion) {
@@ -33,7 +45,8 @@ export class ScrollDirector {
   private read(): void {
     if (state.intro) return // the intro owns t until it hands off
     const y = this.lenis ? this.lenis.scroll : window.scrollY
-    const raw = Math.min(1, Math.max(0, y / this.limit))
+    const frac = Math.min(1, Math.max(0, y / this.limit))
+    const raw = this.floorT + (1 - this.floorT) * frac // map scroll onto [floor, 1]
     state.tRaw = raw
     const idx = CHAPTERS.findIndex((c) => raw >= c.range[0] && raw < c.range[1])
     const chapter = idx === -1 ? CHAPTERS.length - 1 : idx
@@ -56,13 +69,14 @@ export class ScrollDirector {
   /** anchor to a given progress and resume scroll after the intro hands off */
   release(t = 0): void {
     this.measure()
-    const target = t * this.limit
+    const target = this.yForT(t)
     this.lenis?.scrollTo(target, { immediate: true })
     window.scrollTo(0, target)
+    this.read() // sync tRaw + chapter label to the landing
   }
 
   scrollToT(t: number, immediate = false): void {
-    const target = t * this.limit
+    const target = this.yForT(t)
     if (this.lenis && !immediate) {
       bus.emit('warp', t)
       this.lenis.scrollTo(target, {
