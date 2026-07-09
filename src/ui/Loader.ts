@@ -4,7 +4,7 @@ import { bus, state } from '../core/Bus'
 export class Loader {
   private el = document.getElementById('loader')!
   private pctEl = document.getElementById('loader-pct')!
-  private fillRect = document.getElementById('fillrect')!
+  private fillEl = document.getElementById('loader-fill')!
   private p = 0
   private target = 0
   private done = false
@@ -29,14 +29,14 @@ export class Loader {
     this.p += (goal - this.p) * Math.min(1, realDt * 5)
     const pct = Math.round(this.p * 100)
     this.pctEl.textContent = String(pct)
-    this.fillRect.setAttribute('y', String(100 - this.p * 100))
+    this.fillEl.style.width = `${(this.p * 100).toFixed(1)}%`
     if (this.p > 0.985 && this.target >= 1 && elapsed >= this.minMs) this.finish()
   }
 
   private finish(): void {
     this.done = true
     this.pctEl.textContent = '100'
-    this.fillRect.setAttribute('y', '0')
+    this.fillEl.style.width = '100%'
     setTimeout(() => {
       this.el.classList.add('done')
       state.loaded = true

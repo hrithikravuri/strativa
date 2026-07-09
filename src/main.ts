@@ -8,6 +8,7 @@ import { Engine } from './core/Engine'
 import { ScrollDirector } from './core/ScrollDirector'
 import { SceneManager } from './core/SceneManager'
 import { MoodTrack } from './core/Track'
+import { Intro } from './core/Intro'
 import { Loader } from './ui/Loader'
 import { Hud } from './ui/Hud'
 import { Blocks } from './ui/Blocks'
@@ -43,9 +44,24 @@ const q = detectQuality()
 const canvas = document.getElementById('gl') as HTMLCanvasElement
 const overlay = document.getElementById('overlay')!
 
-const loader = new Loader(1600)
+const loader = new Loader(1200)
 const engine = new Engine(canvas, q)
 const scroll = new ScrollDirector()
+const intro = new Intro()
+
+// the load-in IS Chapter 01: lock the page while the vortex flourish plays.
+document.documentElement.classList.add('intro-lock')
+scroll.lenis?.stop()
+
+// assets ready → the vortex gathers & settles; then reveal the hero + unlock.
+bus.on('loaded', () => intro.begin())
+intro.onDone = () => {
+  document.documentElement.classList.remove('intro-lock')
+  scroll.lenis?.start()
+  scroll.release()
+  engine.snapCamera()
+  document.body.classList.add('loaded')
+}
 const scenes = new SceneManager(engine)
 const mood = new MoodTrack(engine)
 const blocks = new Blocks(overlay)
@@ -138,7 +154,8 @@ function frame(now: number): void {
   last = now
   const time = now / 1000
 
-  scroll.update(now, dt)
+  if (state.intro) intro.update(dt)
+  else scroll.update(now, dt)
   mood.update()
   scenes.update(dt, time)
   engine.updateCamera(dt)
@@ -162,8 +179,18 @@ if (location.search.includes('debug')) {
     state,
     engine,
     scroll,
+    intro,
+    /** skip the autoplay intro (visual tests need a deterministic, unlocked page) */
+    endIntro() {
+      if (!state.intro) return
+      state.intro = false
+      document.documentElement.classList.remove('intro-lock')
+      scroll.lenis?.start()
+      document.body.classList.add('loaded')
+    },
     /** deterministic jump for visual tests */
     snapTo(t: number) {
+      if (state.intro) this.endIntro()
       const limit = document.documentElement.scrollHeight - innerHeight
       scroll.lenis?.scrollTo(t * limit, { immediate: true })
       window.scrollTo(0, t * limit)

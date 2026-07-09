@@ -26,25 +26,36 @@ body.no-native-cursor, body.no-native-cursor a, body.no-native-cursor button { c
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
 
-/* ————— Loader ————— */
+/* ————— Boot veil — brief porcelain cover; the vortex load-in plays behind ————— */
 #loader {
-  position: fixed; inset: 0; z-index: var(--z-loader);
-  background: radial-gradient(120% 120% at 50% 20%, #101534 0%, var(--abyss) 70%);
-  display: flex; align-items: center; justify-content: center;
-  transition: opacity 0.9s var(--ease-inout), visibility 0.9s;
+  position: fixed; inset: 0; z-index: var(--z-loader); color: var(--ink);
+  background: radial-gradient(120% 110% at 50% 40%, #ffffff 0%, #eef0f7 60%, #e4e7f3 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: opacity 1.1s var(--ease-inout), visibility 1.1s;
 }
 #loader.done { opacity: 0; visibility: hidden; }
-.loader-inner { text-align: center; color: var(--paper); }
-.loader-mark { width: 92px; height: 92px; overflow: visible; }
-.loader-mark .mark-ghost { fill: none; stroke: rgba(255,255,255,0.14); stroke-width: 2; }
-.loader-mark .mark-fill { fill: url(#lgrad); filter: drop-shadow(0 0 18px rgba(139,92,246,0.65)); }
-.loader-word { font-family: var(--font-display); font-size: 22px; letter-spacing: 0.34em; margin-top: 22px; }
-.loader-sub { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.5em; opacity: 0.5; margin-top: 6px; }
-.loader-pct {
-  font-family: var(--font-mono); font-size: 64px; font-weight: 300; margin-top: 34px;
-  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+
+.loader-meta { text-align: center; }
+.loader-word { font-family: var(--font-display); font-size: 22px; letter-spacing: 0.34em; }
+.loader-sub { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.44em; opacity: 0.5; margin-top: 8px; }
+.loader-track {
+  width: 300px; height: 2px; margin: 30px auto 0;
+  background: rgba(11,16,46,0.1); border-radius: 2px; overflow: hidden;
 }
-.loader-tag { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.4em; opacity: 0.45; margin-top: 8px; }
+.loader-fill { display: block; height: 100%; width: 0%; background: var(--grad); border-radius: 2px; }
+.loader-cap {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  width: 300px; margin: 13px auto 0;
+  font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.22em; color: rgba(11,16,46,0.5);
+}
+.loader-pct { color: var(--indigo); }
+
+/* intro lock — the tall scroll page is frozen at the top during the load-in */
+html.intro-lock, html.intro-lock body { overflow: hidden; height: 100%; touch-action: none; }
+
+/* HUD holds back until the vortex hands off to the hero */
+.hud { opacity: 0; transition: opacity 0.9s var(--ease-out); }
+body.loaded .hud { opacity: 1; }
 
 /* ————— HUD ————— */
 .hud { position: fixed; inset: 0; z-index: var(--z-hud); pointer-events: none; }
@@ -117,6 +128,20 @@ body.no-native-cursor, body.no-native-cursor a, body.no-native-cursor button { c
   pointer-events: none; max-width: 520px;
 }
 .block.on { opacity: 1; visibility: visible; transform: translateY(0); }
+
+/* hero (Chapter 01) reveals as a choreographed stagger the instant the loader
+   hands off — the paper's promise resolves into the headline & CTAs */
+#blk-hero.on { transform: none; }
+#blk-hero > * { opacity: 0; transform: translateY(22px); }
+body.loaded #blk-hero.on > * {
+  opacity: 1; transform: none;
+  transition: opacity .8s var(--ease-out), transform .8s var(--ease-out);
+}
+body.loaded #blk-hero.on .kicker     { transition-delay: .14s; }
+body.loaded #blk-hero.on h1          { transition-delay: .26s; }
+body.loaded #blk-hero.on .lead       { transition-delay: .40s; }
+body.loaded #blk-hero.on .cta-row    { transition-delay: .54s; }
+body.loaded #blk-hero.on .stat-chips { transition-delay: .68s; }
 .block.on a, .block.on button, .block.on input, .block.on textarea, .block.on select { pointer-events: auto; }
 .block .kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.4em; color: var(--indigo); margin-bottom: 16px; }
 .block h1, .block h2 { font-family: var(--font-display); text-transform: uppercase; line-height: 0.96; letter-spacing: 0.01em; }

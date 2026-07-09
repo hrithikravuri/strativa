@@ -31,6 +31,7 @@ export class ScrollDirector {
   }
 
   private read(): void {
+    if (state.intro) return // the intro owns t until it hands off
     const y = this.lenis ? this.lenis.scroll : window.scrollY
     const raw = Math.min(1, Math.max(0, y / this.limit))
     state.tRaw = raw
@@ -44,11 +45,19 @@ export class ScrollDirector {
 
   /** advance lenis internal RAF + smooth the master t used by the world */
   update(time: number, dt: number): void {
+    if (state.intro) return // Intro drives state.t during the load-in
     this.lenis?.raf(time)
     // extra silk on top of lenis for the camera (Blueprint §5 camera behavior)
     const k = state.reducedMotion ? 1 : 1 - Math.exp(-dt * 6.5)
     state.t += (state.tRaw - state.t) * k
     if (Math.abs(state.tRaw - state.t) < 0.00004) state.t = state.tRaw
+  }
+
+  /** re-anchor to the top and resume scroll after the intro hands off */
+  release(): void {
+    this.lenis?.scrollTo(0, { immediate: true })
+    window.scrollTo(0, 0)
+    this.measure()
   }
 
   scrollToT(t: number, immediate = false): void {

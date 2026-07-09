@@ -33,6 +33,8 @@ export interface AppState {
   darkAct: boolean
   pointer: { x: number; y: number } // NDC -1..1
   loaded: boolean
+  /** autoplay intro (the vortex load-in) owns the master t until it hands off */
+  intro: boolean
 }
 
 export const state: AppState = {
@@ -48,6 +50,7 @@ export const state: AppState = {
   darkAct: false,
   pointer: { x: 0, y: 0 },
   loaded: false,
+  intro: true,
 }
 
 /* Events:

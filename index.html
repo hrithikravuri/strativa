@@ -22,23 +22,16 @@
   <!-- DOM overlay (HUD, copy blocks, panels) -->
   <div id="overlay"></div>
 
-  <!-- Loader -->
+  <!-- Boot veil — a brief porcelain cover; the vortex load-in plays behind it -->
   <div id="loader" role="status" aria-label="Loading Strativa">
-    <div class="loader-inner">
-      <svg class="loader-mark" viewBox="0 0 100 100" aria-hidden="true">
-        <defs>
-          <linearGradient id="lgrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#4F46E5"/><stop offset="1" stop-color="#8B5CF6"/>
-          </linearGradient>
-          <clipPath id="fillclip"><rect id="fillrect" x="0" y="100" width="100" height="100"/></clipPath>
-        </defs>
-        <path class="mark-ghost" d="M63 12 L30 12 Q18 12 18 24 L18 40 Q18 52 30 52 L58 52 Q66 52 66 58 Q66 64 58 64 L20 88 L70 88 Q82 88 82 76 L82 60 Q82 48 70 48 L42 48 Q34 48 34 42 Q34 36 42 36 L80 12 Z"/>
-        <path class="mark-fill" clip-path="url(#fillclip)" d="M63 12 L30 12 Q18 12 18 24 L18 40 Q18 52 30 52 L58 52 Q66 52 66 58 Q66 64 58 64 L20 88 L70 88 Q82 88 82 76 L82 60 Q82 48 70 48 L42 48 Q34 48 34 42 Q34 36 42 36 L80 12 Z"/>
-      </svg>
+    <div class="loader-meta">
       <div class="loader-word">STRATIVA</div>
-      <div class="loader-sub">TECH SOLUTIONS</div>
-      <div class="loader-pct" id="loader-pct">0</div>
-      <div class="loader-tag">FOLDING ONE PAGE</div>
+      <div class="loader-sub">TECH SOLUTIONS PRIVATE LIMITED</div>
+      <div class="loader-track"><span class="loader-fill" id="loader-fill"></span></div>
+      <div class="loader-cap">
+        <span class="loader-tag">GATHERING TEN THOUSAND POSSIBILITIES</span>
+        <span class="loader-pct" id="loader-pct">0</span>
+      </div>
     </div>
   </div>
 
