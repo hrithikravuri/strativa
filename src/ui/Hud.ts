@@ -1,0 +1,83 @@
+import { bus, state } from '../core/Bus'
+import { BRAND, CHAPTERS } from '../data/content'
+
+const S_PATH = 'M63 12 L30 12 Q18 12 18 24 L18 40 Q18 52 30 52 L58 52 Q66 52 66 58 Q66 64 58 64 L20 88 L70 88 Q82 88 82 76 L82 60 Q82 48 70 48 L42 48 Q34 48 34 42 Q34 36 42 36 L80 12 Z'
+
+export function logoSVG(spectrum = false): string {
+  const stops = spectrum
+    ? `<stop offset="0" stop-color="#22d3ee"/><stop offset=".35" stop-color="#4f46e5"/><stop offset=".65" stop-color="#c026d3"/><stop offset="1" stop-color="#f97316"/>`
+    : `<stop class="a" offset="0" stop-color="#4f46e5"/><stop class="b" offset="1" stop-color="#8b5cf6"/>`
+  const id = spectrum ? 'sgradPoly' : 'sgradMono'
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1" class="s-mono">${stops}</linearGradient></defs><path fill="url(#${id})" d="${S_PATH}"/></svg>`
+}
+
+export class Hud {
+  root: HTMLElement
+  private railBtns: HTMLButtonElement[] = []
+  private chapterLabel!: HTMLElement
+  private brandLogo!: HTMLElement
+
+  constructor(parent: HTMLElement, private onJump: (t: number) => void) {
+    this.root = document.createElement('div')
+    this.root.className = 'hud'
+    this.root.innerHTML = `
+      <div class="hud-top">
+        <a class="brand" href="#sea" aria-label="Strativa home">
+          <span class="brand-logo">${logoSVG(false)}</span>
+          <span>
+            <div class="brand-name">${BRAND.name}</div>
+            <div class="brand-sub">${BRAND.sub}</div>
+          </span>
+        </a>
+        <div class="hud-actions">
+          <button class="hud-btn audio" aria-label="Toggle sound" aria-pressed="false">
+            <span class="eq"><i></i><i></i><i></i></span><span class="audio-lbl">SOUND</span>
+          </button>
+          <button class="hud-btn connect">LET'S CONNECT</button>
+          <button class="hud-btn burger" aria-label="Open chapters" aria-expanded="false"><i></i><i></i></button>
+        </div>
+      </div>
+      <div class="rail" role="navigation" aria-label="Chapters"></div>
+      <div class="chapter-label">01 · THE SEA</div>
+      <div class="scroll-hint"><span>SCROLL TO EXPLORE</span></div>
+    `
+    parent.appendChild(this.root)
+
+    this.brandLogo = this.root.querySelector('.brand-logo')!
+    this.chapterLabel = this.root.querySelector('.chapter-label')!
+    const rail = this.root.querySelector('.rail')!
+    CHAPTERS.forEach((c, i) => {
+      const b = document.createElement('button')
+      b.setAttribute('aria-label', `${c.name}`)
+      b.addEventListener('click', () => this.onJump(c.range[0] + 0.001))
+      rail.appendChild(b)
+      this.railBtns.push(b)
+    })
+
+    this.root.querySelector('.burger')!.addEventListener('click', () => bus.emit('dial', !state.dialOpen))
+    this.root.querySelector('.connect')!.addEventListener('click', () => this.onJump(0.945))
+    this.root.querySelector('.audio')!.addEventListener('click', () => bus.emit('audio', !state.audioOn))
+
+    bus.on('chapter', (i: number) => this.setChapter(i))
+    bus.on('spectrum', (on: boolean) => { this.brandLogo.innerHTML = logoSVG(on) })
+    bus.on('darkact', (on: boolean) => this.root.classList.toggle('dark-act', on))
+    bus.on('audio', (on: boolean) => {
+      const btn = this.root.querySelector('.audio')!
+      btn.classList.toggle('playing', on)
+      btn.setAttribute('aria-pressed', String(on))
+    })
+    bus.on('dial', (open: boolean) => {
+      const b = this.root.querySelector('.burger')!
+      b.classList.toggle('open', open)
+      b.setAttribute('aria-expanded', String(open))
+    })
+    this.setChapter(0)
+  }
+
+  private setChapter(i: number): void {
+    const c = CHAPTERS[i]
+    this.chapterLabel.textContent = `${c.num} · ${c.name.toUpperCase()}`
+    this.railBtns.forEach((b, j) => b.classList.toggle('active', j === i))
+    this.root.classList.toggle('hide-hint', i > 0)
+  }
+}
