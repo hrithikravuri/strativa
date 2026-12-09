@@ -6,7 +6,7 @@ import { CamPose } from '../core/Engine'
 import { Station } from '../core/SceneManager'
 import { Claw } from '../actors/Claw'
 import { Protagonist } from '../actors/Protagonist'
-import { kingGeo, knightGeo, queenGeo, rookGeo } from '../actors/ChessSet'
+import { kingGeo, knightGeo, queenGeo, rookGeo, bishopGeo, createPieceMesh, PieceKind } from '../actors/ChessSet'
 import {
   getFigurineGeometry, makeFloor, makeGradientText, makeHazeCard, makeMist, makeText,
   porcelain, C, FONT_MONO,
@@ -64,14 +64,14 @@ export class BridgeStation extends Station {
 
     const farMat = porcelain({ color: 0xf0f1f9, roughness: 0.45 })
     // scaled to match the board the candidate is about to stand on (S5)
-    const pieces: Array<[any, number, number, number, number]> = [
-      [kingGeo(), GAP_R + 22, -8, 1.7, 0.3],
-      [queenGeo(), GAP_R + 27, 4, 1.55, -0.4],
-      [rookGeo(), GAP_R + 18, 10, 1.45, 0.8],
-      [knightGeo(), GAP_R + 14, -13, 1.35, -2.1],
+    const pieces: Array<[PieceKind, number, number, number, number]> = [
+      ['king', GAP_R + 22, -8, 1.7, 0.3],
+      ['queen', GAP_R + 27, 4, 1.55, -0.4],
+      ['rook', GAP_R + 18, 10, 1.45, 0.8],
+      ['knight', GAP_R + 14, -13, 1.35, -2.1],
     ]
-    for (const [geo, x, z, s, ry] of pieces) {
-      const p = new Mesh(geo, farMat)
+    for (const [kind, x, z, s, ry] of pieces) {
+      const p = createPieceMesh(kind, farMat)
       p.position.set(x, 0, z)
       p.scale.setScalar(s)
       p.rotation.y = ry
@@ -79,10 +79,14 @@ export class BridgeStation extends Station {
       this.group.add(p)
     }
     // horizon giants beyond the plateau
-    for (const [x, z, s] of [[GAP_R + 52, -34, 6.5], [GAP_R + 66, -10, 8.5]] as const) {
-      const p = new Mesh(kingGeo(), porcelain({ color: 0xe9ebf5, roughness: 0.55 }))
-      p.position.set(x, 0, z)
-      p.scale.setScalar(s)
+    const giants: Array<{ kind: PieceKind, x: number, z: number, s: number }> = [
+      { kind: 'queen', x: GAP_R + 52, z: -34, s: 6.5 },
+      { kind: 'bishop', x: GAP_R + 66, z: -10, s: 8.5 }
+    ]
+    for (const g of giants) {
+      const p = createPieceMesh(g.kind, porcelain({ color: 0xe9ebf5, roughness: 0.55 }))
+      p.position.set(g.x, 0, g.z)
+      p.scale.setScalar(g.s)
       this.group.add(p)
     }
 
@@ -153,6 +157,7 @@ export class BridgeStation extends Station {
     // ——— the travelers ———
     this.claw = new Claw()
     this.claw.group.position.set(PLACE_X, 20, 0)
+    this.claw.group.scale.setScalar(0.5) // Make the claw fit the protagonist properly
     this.group.add(this.claw.group)
 
     this.protagonist = new Protagonist(1.04)
@@ -204,7 +209,8 @@ export class BridgeStation extends Station {
     const place = smooth(0.02, 0.11, l)
     const release = smooth(0.11, 0.145, l)
     const withdraw = smooth(0.145, 0.26, l)
-    this.claw.group.position.y = 20 - 16.9 * place + withdraw * 18
+    // Claw lowers down to y = 1.8 (just above the protagonist's head)
+    this.claw.group.position.y = 20 - 18.2 * place + withdraw * 18
     this.claw.setGrip(1 - release)
     this.claw.group.visible = withdraw < 0.99
 
@@ -215,16 +221,20 @@ export class BridgeStation extends Station {
     const u = Math.min(1, Math.max(0, (px - GAP_L) / (GAP_R - GAP_L)))
     const groundY = onBridge ? deckY(u) + 0.25 : 0
     const hang = 1 - release
-    const stride = walk > 0.005 && walk < 0.995 ? Math.abs(Math.sin(time * 5.6)) * 0.055 : 0
+    const isWalking = walk > 0.005 && walk < 0.995
+    const stride = isWalking ? Math.abs(Math.sin(time * 8.0)) * 0.06 : 0
+    
+    // When hanging, protagonist is attached exactly 1.75 units below the claw's origin
     this.protagonist.group.position.set(
       px,
-      hang * (this.claw.group.position.y - 3.0) + (1 - hang) * (groundY + stride),
+      hang * (this.claw.group.position.y - 1.75) + (1 - hang) * (groundY + stride),
       0,
     )
-    // lean into the stride
-    this.protagonist.mesh.rotation.x = walk > 0.005 && walk < 0.995 ? 0.06 : 0
+    
+    // lean into the stride, waddle, twist, and swing limbs using the new walk method
+    // By passing `walk * 20` instead of `time`, the walk cycle is tied directly to scroll progress
     this.protagonist.setIntensity(1.1 + Math.sin(time * 2.2) * 0.08)
-    this.protagonist.update(time)
+    this.protagonist.walk(isWalking, isWalking ? walk * 20 : time)
     this.protagonist.syncGradient()
 
     // ——— the environment answers the walk: purple accents strengthen ———

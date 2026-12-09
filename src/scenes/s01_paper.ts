@@ -109,8 +109,8 @@ export class PaperStation extends Station {
     this.vortex.motes.visible = l < 0.6
 
     ;(this.godray.material as MeshBasicMaterial).opacity = 0.11 * spawn * (1 - accel * 0.4)
-    this.godray.rotation.y = time * 0.5
-    this.skirt.rotation.y = -time * 1.4
+    this.godray.rotation.y = time * 0.2
+    this.skirt.rotation.y = time * 0.12
     ;(this.skirt.material as MeshBasicMaterial).opacity = 0.15 * spawn
 
     // the plunge pierces the veil — aberration + a breath of white at the seam

@@ -58,7 +58,7 @@ export class PaperVortex {
                   * (0.82 + aRand.x * 0.36)
                   * (1.0 - uAccel * 0.58);
           float a = aRand.z * 6.2831
-                  + uTime * (0.38 + aRand.w * 0.5 + uAccel * 1.7)
+                  + uTime * (0.38 + aRand.w * 0.5)
                   - h * 4.6;
           vec3 center = vec3(cos(a) * r, y, sin(a) * r);
 
@@ -147,7 +147,7 @@ export class PaperVortex {
 
   /** @param spawn 0..1 sheets in flight · @param accel 0..1 the dive */
   update(dt: number, time: number, spawn: number, accel: number): void {
-    this.simTime += dt * (1 + accel * 2.4)
+    this.simTime += dt * (0.35 + accel * 4.0)
     this.uniforms.uTime.value = this.simTime
     this.uniforms.uSpawn.value = spawn
     this.uniforms.uAccel.value = accel

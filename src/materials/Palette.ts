@@ -54,13 +54,38 @@ export function gradientGlowMaterial(bottom = C.indigo, top = C.violet, intensit
       uIntensity: { value: intensity },
       uMinY: { value: 0 },
       uMaxY: { value: 1 },
+      uSwing: { value: 0 },
       ...UniformsUtils.clone(UniformsLib.fog),
     },
     vertexShader: /* glsl */ `
+      uniform float uSwing;
       varying vec3 vWPos; varying vec3 vNormalW; varying vec3 vViewDir;
       #include <fog_pars_vertex>
       void main() {
-        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vec3 pos = position;
+        
+        // Advanced jelly-animation: bend the legs of the solid 3D print so it can walk!
+        if (abs(uSwing) > 0.001 && pos.y < 0.5) {
+            // Only affect the lower body. 0 at hips (0.45), 1 at feet (0.0)
+            float isLower = 1.0 - smoothstep(0.3, 0.45, pos.y);
+            
+            // Left leg vs right leg
+            float side = sign(pos.x);
+            
+            // Calculate rigid rotation angle for the feet, soft blend for the thighs
+            float angle = side * uSwing * 0.5 * isLower;
+            
+            // Pivot around the hips (Y=0.45)
+            float dy = pos.y - 0.45;
+            float dz = pos.z;
+            float cy = cos(angle);
+            float sy = sin(angle);
+            
+            pos.y = 0.45 + (dy * cy - dz * sy);
+            pos.z = dy * sy + dz * cy;
+        }
+        
+        vec4 wp = modelMatrix * vec4(pos, 1.0);
         vWPos = wp.xyz;
         vNormalW = normalize(mat3(modelMatrix) * normal);
         vViewDir = normalize(cameraPosition - wp.xyz);
@@ -78,6 +103,87 @@ export function gradientGlowMaterial(bottom = C.indigo, top = C.violet, intensit
         float fres = pow(1.0 - abs(dot(normalize(vNormalW), normalize(vViewDir))), 2.0);
         vec3 col = mix(uBottom, uTop, h) * (0.72 + fres * 1.1) * uIntensity;
         gl_FragColor = vec4(col, 1.0);
+        #include <fog_fragment>
+      }`,
+    fog: useFog,
+  })
+}
+
+/** ————— The Right One —————
+ *  Duotone figure shading: a cold cyan key, a periwinkle body ramp and a blush rim along
+ *  the silhouette. Same uniform set and the same leg-swing vertex rig as gradientGlowMaterial,
+ *  so the Protagonist's existing uMinY/uMaxY/uIntensity/uSwing writes keep working. */
+export function duotoneFigureMaterial(intensity = 1.0, useFog = true): ShaderMaterial {
+  return new ShaderMaterial({
+    uniforms: {
+      uShadow: { value: new Color(0x3b2f8f) },   // the turned-away side
+      uMid:    { value: new Color(0x7b7fd0) },   // the body
+      uHigh:   { value: new Color(0xa8d4f5) },   // where the cold key lands
+      uRim:    { value: new Color(0xff8ab6) },   // the warm counter-rim
+      uIntensity: { value: intensity },
+      uMinY: { value: 0 },
+      uMaxY: { value: 1 },
+      uSwing: { value: 0 },
+      ...UniformsUtils.clone(UniformsLib.fog),
+    },
+    vertexShader: /* glsl */ `
+      uniform float uSwing;
+      varying vec3 vWPos; varying vec3 vNormalW; varying vec3 vViewDir;
+      #include <fog_pars_vertex>
+      void main() {
+        vec3 pos = position;
+        // same jelly leg-bend rig as the gradient material, so the walk still works
+        if (abs(uSwing) > 0.001 && pos.y < 0.5) {
+            float isLower = 1.0 - smoothstep(0.3, 0.45, pos.y);
+            float side = sign(pos.x);
+            float angle = side * uSwing * 0.5 * isLower;
+            float dy = pos.y - 0.45;
+            float dz = pos.z;
+            float cy = cos(angle);
+            float sy = sin(angle);
+            pos.y = 0.45 + (dy * cy - dz * sy);
+            pos.z = dy * sy + dz * cy;
+        }
+        vec4 wp = modelMatrix * vec4(pos, 1.0);
+        vWPos = wp.xyz;
+        vNormalW = normalize(mat3(modelMatrix) * normal);
+        vViewDir = normalize(cameraPosition - wp.xyz);
+        vec4 mvPosition = viewMatrix * wp;
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uShadow; uniform vec3 uMid; uniform vec3 uHigh; uniform vec3 uRim;
+      uniform float uIntensity; uniform float uMinY; uniform float uMaxY;
+      varying vec3 vWPos; varying vec3 vNormalW; varying vec3 vViewDir;
+      #include <fog_pars_fragment>
+      void main() {
+        vec3 N = normalize(vNormalW);
+        vec3 V = normalize(vViewDir);
+        vec3 L = normalize(vec3(0.55, 0.72, 0.62));   // cold key, upper-right-front
+
+        // wrapped lambert — the shadow side stays readable instead of going black
+        float ndl = dot(N, L) * 0.5 + 0.5;
+
+        // slight head-to-toe lift, so it still reads as one figure like the old glow did
+        float h = clamp((vWPos.y - uMinY) / max(uMaxY - uMinY, 0.001), 0.0, 1.0);
+        ndl = clamp(ndl + h * 0.10, 0.0, 1.0);
+
+        // The body must stay solidly periwinkle: the shadow->mid ramp gets most of the
+        // range and the icy stop is reserved for the last sliver, or the figure washes out.
+        vec3 col = mix(uShadow, uMid, smoothstep(0.0, 0.58, ndl));
+        col = mix(col, uHigh, smoothstep(0.80, 1.0, ndl));
+
+        // tight cyan specular — the lit shoulder and cheekbone
+        vec3 H = normalize(L + V);
+        col += vec3(0.86, 0.95, 1.0) * pow(max(dot(N, H), 0.0), 44.0) * 1.15;
+
+        // blush rim on the silhouette, strongest away from the key
+        float fres = pow(1.0 - abs(dot(N, V)), 2.6);
+        float rimMask = fres * (1.0 - smoothstep(0.30, 0.85, ndl));
+        col = mix(col, uRim, clamp(rimMask * 1.5, 0.0, 1.0) * 0.85);
+
+        gl_FragColor = vec4(col * uIntensity, 1.0);
         #include <fog_fragment>
       }`,
     fog: useFog,

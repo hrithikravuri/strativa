@@ -55,7 +55,7 @@ export class DprGovernor {
     if (this.samples.length < 40) return
     const avg = this.samples.reduce((a, b) => a + b, 0) / this.samples.length
     this.samples.length = 0
-    if (avg > 22 && this.current > 1) {
+    if (avg > 32 && this.current > 1) {
       this.current = Math.max(1, this.current - 0.25)
       this.apply(this.current)
       this.cooldown = 1500

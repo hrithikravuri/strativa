@@ -15,7 +15,7 @@ import { Blocks } from '../ui/Blocks'
 import { SELECTION } from '../data/content'
 
 const CLAW_HIGH = 24
-const CLAW_GRIP = 3.06
+const CLAW_GRIP = 1.7
 const LIFT = 8.6
 
 /**
@@ -67,6 +67,7 @@ export class SelectionStation extends Station {
     // ——— the claw, waiting in the sky ———
     this.claw = new Claw()
     this.claw.group.position.y = CLAW_HIGH
+    this.claw.group.scale.setScalar(0.5) // Scale down to pinch the head perfectly
     this.claw.group.traverse((o) => { (o as Mesh).castShadow = true })
     this.group.add(this.claw.group)
 
@@ -131,7 +132,6 @@ export class SelectionStation extends Station {
     // deliberate descent with a soft settle
     const clawY = CLAW_HIGH - (CLAW_HIGH - CLAW_GRIP) * descend + lift * LIFT
     this.claw.group.position.y = clawY
-    this.claw.group.rotation.y = time * 0.08 * (1 - grip)
     this.claw.setGrip(grip)
 
     if (grip > 0.85 && !this.gripped) {

@@ -13,7 +13,7 @@ mkdirSync(OUT, { recursive: true })
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.ttf': 'font/ttf', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' }
 const server = createServer((req, res) => {
-  let p = req.url.split('?')[0]
+  let p = decodeURIComponent(req.url.split('?')[0])
   if (p === '/') p = '/index.html'
   let file = join(DIST, p)
   try { statSync(file) } catch { file = join(DIST, 'index.html') }

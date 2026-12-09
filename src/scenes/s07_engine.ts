@@ -279,7 +279,7 @@ export class EngineStation extends Station {
     const descend = clamp(del / 0.45)
     const gripU = clamp((del - 0.45) / 0.2)
     const lift = clamp((del - 0.65) / 0.35)
-    this.claw.group.position.y = 16 - descend * 11.2 + lift * 5.2
+    this.claw.group.position.y = 16 - descend * 11.83 + lift * 5.2
     this.claw.setGrip(gripU)
     const py = 0.55 + lift * 5.2
     this.protagonist.group.position.y = py

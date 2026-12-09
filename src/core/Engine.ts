@@ -7,7 +7,7 @@ import {
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import {
   BloomEffect, ChromaticAberrationEffect, DepthOfFieldEffect, Effect, EffectComposer,
-  EffectPass, NoiseEffect, RenderPass, SMAAEffect, VignetteEffect, BlendFunction,
+  EffectPass, NoiseEffect, RenderPass, VignetteEffect, BlendFunction,
 } from 'postprocessing'
 import { state } from './Bus'
 import { DprGovernor, QualityProfile } from './Quality'
@@ -98,7 +98,7 @@ export class Engine {
 
   constructor(canvas: HTMLCanvasElement, public q: QualityProfile) {
     this.renderer = new WebGLRenderer({
-      canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false,
+      canvas, antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false,
     })
     this.renderer.outputColorSpace = SRGBColorSpace
     this.renderer.toneMapping = ACESFilmicToneMapping
@@ -147,8 +147,8 @@ export class Engine {
     this.scene.environment = this.envMap
     pmrem.dispose()
 
-    // Post stack: SMAA · Bloom · CA · Grade · Vignette · Noise
-    this.composer = new EffectComposer(this.renderer, { frameBufferType: HalfFloatType })
+    // Post stack: MSAA · Bloom · CA · Grade · Vignette · Noise
+    this.composer = new EffectComposer(this.renderer, { frameBufferType: HalfFloatType, multisampling: 4 })
     this.composer.addPass(new RenderPass(this.scene, this.camera))
     this.grade = new GradeEffect()
     this.bloom = new BloomEffect({ intensity: 0.62, luminanceThreshold: 0.82, luminanceSmoothing: 0.22, mipmapBlur: true })
@@ -157,11 +157,11 @@ export class Engine {
     const noise = new NoiseEffect({ blendFunction: BlendFunction.COLOR_DODGE })
     noise.blendMode.opacity.value = 0.028
 
-    // Convolution effects (SMAA, DOF, CA) each need their own EffectPass.
-    if (q.smaa) this.composer.addPass(new EffectPass(this.camera, new SMAAEffect()))
+    // Convolution effects (DOF, CA) each need their own EffectPass.
+    // (SMAA removed in favor of native MSAA 'multisampling' via EffectComposer)
     if (q.tier >= 3) {
       this.dof = new DepthOfFieldEffect(this.camera, {
-        focusDistance: 0.02, focalLength: 0.06, bokehScale: 1.7, height: 480,
+        focusDistance: 0.02, focalLength: 0.06, bokehScale: 1.7
       })
       this.composer.addPass(new EffectPass(this.camera, this.dof))
     }

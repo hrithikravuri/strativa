@@ -6,7 +6,7 @@ import { CamPose } from '../core/Engine'
 import { Station } from '../core/SceneManager'
 import { state } from '../core/Bus'
 import { Protagonist } from '../actors/Protagonist'
-import { buildChessCrowd, kingGeo, pawnGeo, PiecePlacement } from '../actors/ChessSet'
+import { buildChessCrowd, createPieceMesh, kingGeo, pawnGeo, queenGeo, bishopGeo, knightGeo, rookGeo, PiecePlacement } from '../actors/ChessSet'
 import {
   gradientGlowMaterial, makeFloor, makeGradientText, makeHazeCard, makeMist,
   makeShadowCatcher, makeText, porcelain, C, FONT_MONO,
@@ -61,26 +61,22 @@ export class KingStation extends Station {
 
     // colossal pieces on the horizon
     const farMat = porcelain({ color: 0xe9ebf5, roughness: 0.5 })
-    for (const [x, z, s] of [[-56, -48, 5.5], [58, -56, 7], [20, -78, 9]] as const) {
-      const fp = new Mesh(kingGeo(), farMat)
-      fp.position.set(x, 0, z)
-      fp.scale.setScalar(s)
-      fp.rotation.y = x * 0.05
+    const farPieces: Array<{ kind: PieceKind, x: number, z: number, s: number }> = [
+      { kind: 'queen', x: -56, z: -48, s: 5.5 },
+      { kind: 'rook', x: 58, z: -56, s: 7 },
+      { kind: 'knight', x: 20, z: -78, s: 9 }
+    ]
+    for (const g of farPieces) {
+      const fp = createPieceMesh(g.kind, farMat)
+      fp.position.set(g.x, 0, g.z)
+      fp.scale.setScalar(g.s)
+      fp.rotation.y = g.x * 0.05
       this.group.add(fp)
     }
 
-    // extreme-foreground framing pawn
-    const fgPawn = new Mesh(pawnGeo(), porcelain({ color: 0xf0f1f8, roughness: 0.55 }))
-    fgPawn.position.set(14, 0, 17)
-    fgPawn.scale.setScalar(2.9)
-    fgPawn.rotation.y = -0.6
-    this.group.add(fgPawn)
-
-    // earned-color teases: emissive halo rings under three supporting pieces
+    // glowing ring decals on the floor
     const ringDefs: Array<[number, number, number]> = [
-      [-5.5, 3, 0x3b82f6],
-      [7, -7, 0xec4899],
-      [14, 7, 0xf97316],
+      [34, 18, 0x8b5cf6], [-42, 28, 0x4f46e5], [12, -44, 0x3b82f6], [-22, -32, 0xc026d3],
     ]
     for (const [x, z, col] of ringDefs) {
       const halo = new Mesh(new TorusGeometry(1.35, 0.07, 10, 48), new MeshBasicMaterial({
@@ -106,7 +102,7 @@ export class KingStation extends Station {
 
     // …and becomes the king
     const kmat = gradientGlowMaterial(0x4338ca, 0xc084fc, 1.35)
-    this.king = new Mesh(kingGeo(), kmat)
+    this.king = createPieceMesh('king', kmat)
     this.king.castShadow = true
     this.king.scale.setScalar(0.001)
     ;(kmat.uniforms.uMinY as any).value = 0
@@ -122,6 +118,7 @@ export class KingStation extends Station {
       } as any),
     )
     this.column.position.y = 4.5
+    this.column.visible = false
     this.group.add(this.column)
 
     // glowing podium under the king
@@ -187,14 +184,14 @@ export class KingStation extends Station {
 
     // arrival walk from the bridge (−x), then the morph
     const arrive = clamp(l / 0.30)
+    const isWalking = arrive > 0.02 && arrive < 0.98
     const morph = clamp((l - 0.36) / 0.22)
     const px = -8 * (1 - easeOut(arrive))
-    const stride = arrive > 0.02 && arrive < 0.98 ? Math.abs(Math.sin(time * 5.6)) * 0.05 : 0
-    this.protagonist.group.position.set(px, stride, 0)
+    this.protagonist.group.position.set(px, 0, 0)
     this.protagonist.group.scale.setScalar(Math.max(0.001, 1 - morph))
     this.protagonist.group.visible = morph < 1
     this.protagonist.setIntensity(1.0 + morph * 0.8)
-    this.protagonist.update(time)
+    this.protagonist.walk(isWalking, isWalking ? (px + 8) * 0.5 : time)
     this.protagonist.syncGradient()
 
     // the column of light breathes in, peaks mid-morph, releases
