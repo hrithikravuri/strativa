@@ -9,7 +9,8 @@ const OUT = new URL('../shots', import.meta.url).pathname
 mkdirSync(OUT, { recursive: true })
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.ttf': 'font/ttf' }
 const server = createServer((req, res) => {
-  let p = req.url.split('?')[0]
+  // decode %20 etc — see the same note in shot.mjs
+  let p = decodeURIComponent(req.url.split('?')[0])
   if (p === '/') p = '/index.html'
   let file = join(DIST, p)
   try { statSync(file) } catch { file = join(DIST, 'index.html') }

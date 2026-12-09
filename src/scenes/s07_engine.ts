@@ -1,7 +1,7 @@
 import {
-  AdditiveBlending, BoxGeometry, CanvasTexture, CylinderGeometry, DoubleSide, Group,
+  AdditiveBlending, BoxGeometry, CylinderGeometry, DoubleSide, Group,
   InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PlaneGeometry,
-  PointLight, RingGeometry, SRGBColorSpace, TorusGeometry,
+  PointLight, RingGeometry, TorusGeometry,
 } from 'three'
 import { CamPose } from '../core/Engine'
 import { Station } from '../core/SceneManager'
@@ -9,7 +9,8 @@ import { bus } from '../core/Bus'
 import { Protagonist } from '../actors/Protagonist'
 import { Claw } from '../actors/Claw'
 import {
-  badgeTexture, makeFloor, makeHazeCard, makeMist, makeText, porcelain, violetGlass, C, FONT_MONO,
+  badgeTexture, glass, glowTexture, makeFloor, makeHazeCard, makeMist, makeText, porcelain,
+  C, FONT_MONO,
 } from '../materials/Palette'
 import { Blocks } from '../ui/Blocks'
 import { ENGINE } from '../data/content'
@@ -30,46 +31,40 @@ export class EngineStation extends Station {
   private processEl: HTMLElement | null = null
 
   build(): void {
-    this.floor = makeFloor(220, { base: 0x0c1136, grid: 0.5, cell: 2.2, circuit: 0.85, glow: C.violet })
+    // the hall's circuitry runs on EMBER — banked, inactive heat. The one being analysed on
+    // the plinth is the only thing in here at full sodium.
+    this.floor = makeFloor(220, { base: C.carbon, grid: 0.5, cell: 2.2, circuit: 0.85, glow: C.ember })
     this.group.add(this.floor)
 
     // platform
-    const plat = new Mesh(new CylinderGeometry(3.1, 3.5, 0.55, 48), porcelain({ color: 0x232a5e, roughness: 0.3 }))
+    const plat = new Mesh(new CylinderGeometry(3.1, 3.5, 0.55, 48), porcelain({ color: C.ash, roughness: 0.5 }))
     plat.position.y = 0.27
-    const platRing = new Mesh(new TorusGeometry(3.32, 0.05, 12, 64), new MeshBasicMaterial({ color: C.violet, fog: false } as any))
+    const platRing = new Mesh(new TorusGeometry(3.32, 0.05, 12, 64), new MeshBasicMaterial({ color: C.ember, fog: false, toneMapped: false } as any))
     platRing.rotation.x = Math.PI / 2
     platRing.position.y = 0.56
     this.group.add(plat, platRing)
 
-    // V2 — graded emissive stage: white-hot core → violet → cyan falloff (judge: "glow spills no color")
-    const gc = document.createElement('canvas')
-    gc.width = gc.height = 256
-    const gx = gc.getContext('2d')!
-    const gg = gx.createRadialGradient(128, 128, 4, 128, 128, 126)
-    gg.addColorStop(0, 'rgba(255,255,255,1)')
-    gg.addColorStop(0.3, 'rgba(167,139,250,0.85)')
-    gg.addColorStop(0.7, 'rgba(76,110,245,0.35)')
-    gg.addColorStop(1, 'rgba(34,211,238,0)')
-    gx.fillStyle = gg
-    gx.fillRect(0, 0, 256, 256)
-    const stageTex = new CanvasTexture(gc)
-    stageTex.colorSpace = SRGBColorSpace
+    // graded emissive stage — the spill of whoever is standing on it. glowTexture() is the
+    // palette's own white-hot core → sodium → ember falloff, authored in LINEAR bytes
+    // (deliberately untagged: tagging it sRGB would push it far brighter and yellower).
     const stageGlow = new Mesh(new PlaneGeometry(7.4, 7.4), new MeshBasicMaterial({
-      map: stageTex, transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false, toneMapped: false,
+      map: glowTexture(), transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false, toneMapped: false,
     } as any))
     stageGlow.rotation.x = -Math.PI / 2
     stageGlow.position.y = 0.58
     stageGlow.renderOrder = 2
     this.group.add(stageGlow)
-    // real violet bounce — tints the figure, glass and floor
-    const bounce = new PointLight(0x8b5cf6, 60, 26, 1.8)
+    // a real sodium bounce — the light the analysed one throws onto the plinth and the tube.
+    // Pulled way down from 60: the bright room-environment IBL is gone, so nothing washes
+    // this out any more, and a hot point light here would flood the plinth into a flat fill.
+    const bounce = new PointLight(C.sodium, 30, 22, 1.8)
     bounce.position.set(0, 2.4, 0)
     this.group.add(bounce)
 
-    // glass cylinder
-    const glass = new Mesh(new CylinderGeometry(3.3, 3.3, 8.6, 48, 1, true), violetGlass(0.09))
-    glass.position.y = 4.6
-    this.group.add(glass)
+    // glass cylinder — neutral smoked, no hue
+    const tube = new Mesh(new CylinderGeometry(3.3, 3.3, 8.6, 48, 1, true), glass(0.09))
+    tube.position.y = 4.6
+    this.group.add(tube)
 
     // the analyzed one
     this.protagonist = new Protagonist(2.2)
@@ -77,8 +72,10 @@ export class EngineStation extends Station {
     this.group.add(this.protagonist.group)
 
     // scanner ring
+    // the scanner is a light, so it is bone — the only bright white in the hall
     this.scanRing = new Mesh(new TorusGeometry(3.0, 0.09, 12, 64), new MeshBasicMaterial({
-      color: 0x9db4ff, transparent: true, opacity: 0.9, blending: AdditiveBlending, fog: false,
+      color: C.bone, transparent: true, opacity: 0.9, blending: AdditiveBlending, fog: false,
+      toneMapped: false,
     } as any))
     this.scanRing.rotation.x = Math.PI / 2
     this.group.add(this.scanRing)
@@ -89,13 +86,14 @@ export class EngineStation extends Station {
       const disc = new Mesh(
         new RingGeometry(0.4, 2.55, 48, 1),
         new MeshBasicMaterial({
-          color: i % 2 ? C.violet : 0x5b8cff, transparent: true, opacity: 0,
+          // the stack alternates by VALUE, not by hue — bone reading, smoke reading
+          color: i % 2 ? C.smoke : C.bone, transparent: true, opacity: 0,
           blending: AdditiveBlending, side: DoubleSide, depthWrite: false, fog: false,
         } as any),
       )
       disc.rotation.x = -Math.PI / 2
       disc.position.y = y
-      const label = makeText(name, { size: 0.34, font: FONT_MONO, color: 0xcdd6ff, letterSpacing: 0.24, anchorX: 'center' })
+      const label = makeText(name, { size: 0.34, font: FONT_MONO, color: C.smoke, letterSpacing: 0.24, anchorX: 'center' })
       label.position.set(0, y + 0.16, 3.4)
       ;(label.material as any).fog = false
       label.fillOpacity = 0
@@ -107,10 +105,11 @@ export class EngineStation extends Station {
     ENGINE.stamps.forEach((s, i) => {
       const g = new Group()
       const words = s.split(' ')
-      const tex = badgeTexture([words.slice(0, -1).join(' '), words[words.length - 1]], i === 3 ? '#8b5cf6' : '#7c9bff')
+      // three seals are process; the LAST one is the verdict — it is the only sodium stamp
+      const tex = badgeTexture([words.slice(0, -1).join(' '), words[words.length - 1]], i === 3 ? '#ff5a00' : '#78736a')
       const face = new MeshBasicMaterial({ map: tex, transparent: true, fog: false } as any)
       const seal = new Mesh(new CylinderGeometry(1.35, 1.35, 0.1, 40), [
-        new MeshStandardMaterial({ color: 0x2a3170, roughness: 0.4 }), face, face,
+        new MeshStandardMaterial({ color: C.slate, roughness: 0.5 }), face, face,
       ])
       seal.rotation.x = Math.PI / 2
       g.add(seal)
@@ -129,7 +128,7 @@ export class EngineStation extends Station {
 
     // wrapped cathedral type
     this.wrapText = makeText("WE DON'T SEARCH — WE SELECT — ", {
-      size: 1.9, color: 0xffffff, opacity: 0.07, letterSpacing: 0.12,
+      size: 1.9, color: C.bone, opacity: 0.07, letterSpacing: 0.12,
     })
     this.wrapText.curveRadius = -11
     this.wrapText.position.set(0, 6.4, 0)
@@ -140,7 +139,7 @@ export class EngineStation extends Station {
     // dust beacons
     this.beacons = new Mesh(
       new CylinderGeometry(0.02, 0.02, 26, 4),
-      new MeshBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.25, blending: AdditiveBlending, fog: false } as any),
+      new MeshBasicMaterial({ color: C.smoke, transparent: true, opacity: 0.25, blending: AdditiveBlending, fog: false } as any),
     )
     this.beacons.position.set(-7, 13, -8)
     this.group.add(this.beacons)
@@ -148,7 +147,7 @@ export class EngineStation extends Station {
     // ——— V2: cathedral scale — receding machinery colonnades + depth glow ———
     const colGeo = new BoxGeometry(1.6, 24, 1.6)
     colGeo.translate(0, 12, 0)
-    const colMat = new MeshStandardMaterial({ color: 0x141a4a, roughness: 0.6, metalness: 0.3 })
+    const colMat = new MeshStandardMaterial({ color: C.ash, roughness: 0.6, metalness: 0.3 })
     const cols = new InstancedMesh(colGeo, colMat, 26)
     const d = new Object3D()
     let ci = 0
@@ -165,21 +164,21 @@ export class EngineStation extends Station {
     // ring lights receding down the hall — depth cue
     for (let i = 0; i < 4; i++) {
       const rr = new Mesh(new TorusGeometry(9 + i * 2, 0.05, 8, 48), new MeshBasicMaterial({
-        color: 0x4c56c8, transparent: true, opacity: 0.16 - i * 0.03, blending: AdditiveBlending, fog: false,
+        color: C.smoke, transparent: true, opacity: 0.16 - i * 0.03, blending: AdditiveBlending, fog: false,
       } as any))
       rr.rotation.x = Math.PI / 2
       rr.position.set(0, 10 + i * 2.2, 0)
       this.group.add(rr)
     }
 
-    const glow = makeHazeCard(0x2a2170, 150, 60, 0.55)
+    const glow = makeHazeCard(C.slate, 150, 60, 0.279)
     glow.position.set(0, 10, -46)
     this.group.add(glow)
 
     // god-ray shafts dropping from above the claw
     for (let i = 0; i < 3; i++) {
       const shaft = new Mesh(new PlaneGeometry(2.2 + i * 1.4, 22), new MeshBasicMaterial({
-        color: 0x8b9cf6, transparent: true, opacity: 0.05, blending: AdditiveBlending,
+        color: C.bone, transparent: true, opacity: 0.05, blending: AdditiveBlending,
         side: DoubleSide, depthWrite: false, fog: false,
       } as any))
       shaft.position.set(-2 + i * 2.2, 12, -1 + i * 0.8)
@@ -187,7 +186,7 @@ export class EngineStation extends Station {
       shaft.rotation.y = i * 0.5
       this.group.add(shaft)
     }
-    const mist = makeMist(90, 0x39418f, 0.22)
+    const mist = makeMist(90, C.slate, 0.22)
     ;(this as any).mist = mist
     this.group.add(mist)
   }
@@ -279,7 +278,7 @@ export class EngineStation extends Station {
     const descend = clamp(del / 0.45)
     const gripU = clamp((del - 0.45) / 0.2)
     const lift = clamp((del - 0.65) / 0.35)
-    this.claw.group.position.y = 16 - descend * 11.2 + lift * 5.2
+    this.claw.group.position.y = 16 - descend * 11.83 + lift * 5.2
     this.claw.setGrip(gripU)
     const py = 0.55 + lift * 5.2
     this.protagonist.group.position.y = py
@@ -309,9 +308,9 @@ export function addEngineBlocks(blocks: Blocks): void {
     className: 'light',
     style: { left: '6vw', top: '16vh', maxWidth: '400px' },
     html: `
-      <div class="kicker" style="color:#a9b4ff">${ENGINE.kicker}</div>
-      <h2 style="font-size: clamp(26px, 2.8vw, 40px)">${ENGINE.h[0]} <span class="g" style="background:linear-gradient(100deg,#7c9bff,#8b5cf6);-webkit-background-clip:text;background-clip:text">${ENGINE.h[1]}</span></h2>
-      <p class="lead" style="color:rgba(255,255,255,.66)">${ENGINE.lead}</p>
+      <div class="kicker" style="color:#78736a">${ENGINE.kicker}</div>
+      <h2 style="font-size: clamp(26px, 2.8vw, 40px)">${ENGINE.h[0]} <span class="g" style="background:linear-gradient(100deg,#78736a,#f5f1e8);-webkit-background-clip:text;background-clip:text">${ENGINE.h[1]}</span></h2>
+      <p class="lead" style="color:rgba(245,241,232,.66)">${ENGINE.lead}</p>
     `,
     parallax: 16,
   })
@@ -321,7 +320,7 @@ export function addEngineBlocks(blocks: Blocks): void {
     className: 'light',
     style: { right: '6vw', bottom: '12vh', maxWidth: '300px' },
     html: ENGINE.process.map((p, i) => `
-      <div class="p-step" style="display:flex;gap:14px;align-items:baseline;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.12)">
+      <div class="p-step" style="display:flex;gap:14px;align-items:baseline;padding:10px 0;border-bottom:1px solid rgba(245,241,232,.12)">
         <span style="font-family:var(--font-mono);font-size:10px;letter-spacing:.3em;opacity:.5">0${i + 1}</span>
         <span>
           <div class="p-k" style="font-family:var(--font-display);font-size:15px;letter-spacing:.06em">${p.k}</div>

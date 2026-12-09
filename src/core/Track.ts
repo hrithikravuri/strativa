@@ -60,8 +60,18 @@ export class MoodTrack {
     ;(this.engine.scene.background as Color).copy(cA)
     this.engine.fog.density = a.d + (b.d - a.d) * s
 
-    const vio = a.vio + (b.vio - a.vio) * s
-    const warm = a.warm + (b.warm - a.warm) * s
+    // These keys were authored for the porcelain world, where vio meant "violet hour" and
+    // warm meant "golden hour" — moods painted OVER an already-white frame. In Carbon &
+    // Sodium the same two numbers drive a heat flood, and sodium is the only hue there is,
+    // so at their original amplitudes (vio 0.34, warm 0.55) they wash the entire world
+    // sepia and destroy the scarcity the direction runs on. The RHYTHM is still right —
+    // which chapters breathe open and which close down — so keep the curve and cut the
+    // gain. Sodium stays a light: it comes from emitters and their bloom, not from a
+    // full-frame multiply.
+    const FLOOD_GAIN = 0.22
+    const WARM_GAIN = 0.30
+    const vio = (a.vio + (b.vio - a.vio) * s) * FLOOD_GAIN
+    const warm = (a.warm + (b.warm - a.warm) * s) * WARM_GAIN
     this.engine.grade.uViolet.value = vio
     this.engine.grade.uWarm.value = warm
     this.engine.setLightMood(vio, warm)

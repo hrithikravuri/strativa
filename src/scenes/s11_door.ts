@@ -8,8 +8,8 @@ import { Station } from '../core/SceneManager'
 import { bus } from '../core/Bus'
 import { Protagonist } from '../actors/Protagonist'
 import {
-  chrome, makeContactShadow, makeFloor, makeHazeCard, makeMist, makeShadowCatcher,
-  makeText, porcelain, C,
+  chrome, makeContactShadow, makeFloor, makeHazeCard, makeHeatPool, makeMist,
+  makeShadowCatcher, makeText, porcelain, C, HEAT,
 } from '../materials/Palette'
 import { Blocks } from '../ui/Blocks'
 import { CONTACT, CAREERS } from '../data/content'
@@ -27,7 +27,7 @@ export class DoorStation extends Station {
   private turned = false
 
   build(): void {
-    const floor = makeFloor(240, { grid: 0.14, cell: 2.4, glow: C.violet })
+    const floor = makeFloor(240, { grid: 0.14, cell: 2.4, glow: C.smoke })
     this.group.add(floor)
 
     // ——— the gate wall with a keyhole aperture ———
@@ -47,23 +47,27 @@ export class DoorStation extends Station {
     hole.lineTo(-1.05, 1.4)
     hole.closePath()
     wall.holes.push(hole)
+    // the gate is 60 units wide — the single largest surface in the site. Ash: it has to be
+    // the dark the keyhole is cut OUT of, or the one lit ring has nothing to read against.
     const wallMesh = new Mesh(
       new ExtrudeGeometry(wall, { depth: 1.4, bevelEnabled: false }),
-      porcelain({ color: 0xf3f4fa, roughness: 0.3 }),
+      porcelain({ color: C.ash, roughness: 0.5 }),
     )
     wallMesh.position.set(0, 0, -0.7)
     this.group.add(wallMesh)
 
-    // glowing keyhole ring
+    // the lit keyhole — the way through, and the last sodium in the story
     this.ring = new Mesh(new TorusGeometry(2.35, 0.11, 12, 64), new MeshBasicMaterial({
-      color: C.violet, transparent: true, opacity: 0.85, fog: false, toneMapped: false,
+      color: C.sodium, transparent: true, opacity: 0.85, fog: false, toneMapped: false,
+      blending: AdditiveBlending,
     } as any))
     this.ring.position.set(0, 5.4, 0.75)
     this.group.add(this.ring)
 
-    // V2 — dark aperture backing: the keyhole must read as a HOLE until we pass through
+    // dark aperture backing: the keyhole must read as a HOLE until we pass through, so it
+    // sits at carbon — below the ash wall, which the grade resolves to true black
     const aperture = new Mesh(new PlaneGeometry(6.5, 9), new MeshBasicMaterial({
-      color: 0x0d0a2e, fog: false,
+      color: C.carbon, fog: false,
     } as any))
     aperture.position.set(0, 5, -2.2)
     ;(this as any).aperture = aperture
@@ -75,7 +79,8 @@ export class DoorStation extends Station {
     shaft.rotation.x = Math.PI / 2
     shaft.position.z = -3.75
     const head = new Mesh(new TorusGeometry(1.7, 0.5, 14, 40), m)
-    const sMark = makeText('S', { size: 1.7, color: C.indigo })
+    // the key is chrome and bone; the LOCK is the thing that glows
+    const sMark = makeText('S', { size: 1.7, color: C.bone })
     sMark.position.set(0, 0, 0.56)
     const tooth1 = new Mesh(new BoxGeometry(0.34, 1.3, 0.9), m)
     tooth1.position.set(0, -1.0, -6.6)
@@ -88,38 +93,45 @@ export class DoorStation extends Station {
 
     // V2 — grounding & atmosphere
     this.group.add(makeShadowCatcher(140, 0.14))
-    const roomHaze = makeHazeCard(0xece7f7, 90, 40, 0.5)
+    // the room beyond is warm (it is where the story lands), the approach is not
+    const roomHaze = makeHazeCard(C.slate, 90, 40, 0.248)
     roomHaze.position.set(2, 6, -34)
     this.group.add(roomHaze)
-    const approachHaze = makeHazeCard(0xe4e2f4, 140, 50, 0.45)
+    const approachHaze = makeHazeCard(C.slate, 140, 50, 0.198)
     approachHaze.position.set(0, 9, -6)
     approachHaze.visible = true
     ;(this as any).approachHaze = approachHaze
     this.group.add(approachHaze)
-    const mist = makeMist(120, 0xf3effc, 0.2)
+    const mist = makeMist(120, C.slate, 0.2)
     ;(this as any).mist = mist
     this.group.add(mist)
 
     // ——— the room beyond (z < 0) — V2: a spotlight finale, not a leftover corner ———
     this.protagonist = new Protagonist(1.9)
     this.protagonist.group.position.set(2.6, 0.9, -15)
-    const plinth = new Mesh(new CylinderGeometry(1.3, 1.5, 0.9, 32), porcelain({ color: 0xffffff, roughness: 0.2 }))
+    const plinth = new Mesh(new CylinderGeometry(1.3, 1.5, 0.9, 32), porcelain({ color: C.smoke, roughness: 0.35 }))
     plinth.position.set(2.6, 0.45, -15)
     plinth.castShadow = true
     const plinthShadow = makeContactShadow(2.6, 0.24)
     plinthShadow.position.set(2.6, 0.02, -15)
     this.group.add(plinthShadow)
+    // …and its counterpart, because the figure on the plinth is an EMITTER: on carbon a
+    // shadow cannot ground something that burns, only its own spilt light can
+    const heat = makeHeatPool(3.2, 0.42)
+    heat.position.set(2.6, 0.03, -15)
+    this.group.add(heat)
     // volumetric spotlight cone
     const cone = new Mesh(
       new CylinderGeometry(0.7, 3.2, 11, 32, 1, true),
       new MeshBasicMaterial({
-        color: 0xd9d2ff, transparent: true, opacity: 0.09, blending: AdditiveBlending,
+        color: C.bone, transparent: true, opacity: 0.09, blending: AdditiveBlending,
         side: 2, depthWrite: false, fog: false,
       } as any),
     )
     cone.position.set(2.6, 6.6, -15)
     this.group.add(cone)
-    // quiet spectrum payoff: thin prismatic ring around the pedestal
+    // quiet payoff: a thin ring of the nine beams around the pedestal — the spectrum was
+    // earned two chapters ago, so the ending is allowed to remember it
     const spectrumRing = new Mesh(new TorusGeometry(2.1, 0.045, 8, 72), new MeshBasicMaterial({
       transparent: true, opacity: 0.6, fog: false, toneMapped: false, vertexColors: true,
     } as any))
@@ -130,21 +142,24 @@ export class DoorStation extends Station {
       for (let i = 0; i < pos.count; i++) {
         const ang = Math.atan2(pos.getY(i), pos.getX(i))
         const idx = Math.floor(((ang + Math.PI) / (Math.PI * 2)) * 9) % 9
-        const col = C.spectrum[idx]
-        cols[i * 3] = ((col >> 16) & 255) / 255
-        cols[i * 3 + 1] = ((col >> 8) & 255) / 255
-        cols[i * 3 + 2] = (col & 255) / 255
+        const col = HEAT[idx]
+        // vertex colours are LINEAR in three's working space — sRGB bytes must be
+        // converted, or every heat stop renders too bright and washed out.
+        const s2l = (v: number) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))
+        cols[i * 3] = s2l(((col >> 16) & 255) / 255)
+        cols[i * 3 + 1] = s2l(((col >> 8) & 255) / 255)
+        cols[i * 3 + 2] = s2l((col & 255) / 255)
       }
       g.setAttribute('color', new BufferAttribute(cols, 3))
     }
     spectrumRing.rotation.x = Math.PI / 2
     spectrumRing.position.set(2.6, 0.06, -15)
     this.group.add(spectrumRing)
-    const roomType = makeText('THE RIGHT ONE.', { size: 0.62, color: C.ink, opacity: 0.75, letterSpacing: 0.24 })
+    const roomType = makeText('THE RIGHT ONE.', { size: 0.62, color: C.bone, opacity: 0.75, letterSpacing: 0.24 })
     roomType.position.set(2.6, 5.4, -19)
     this.group.add(this.protagonist.group, plinth, roomType)
 
-    // success confetti (spectrum burst — final earned-color echo)
+    // success confetti (heat-ramp burst — the final earned-colour echo)
     const N = 220
     const cg = new BufferGeometry()
     const cpos = new Float32Array(N * 3)
@@ -157,7 +172,7 @@ export class DoorStation extends Station {
       cvel[i * 3] = Math.cos(a) * v
       cvel[i * 3 + 1] = 2.5 + Math.random() * 3
       cvel[i * 3 + 2] = Math.sin(a) * v
-      const col = C.spectrum[i % 9]
+      const col = HEAT[i % 9]
       ccol[i * 3] = ((col >> 16) & 255) / 255
       ccol[i * 3 + 1] = ((col >> 8) & 255) / 255
       ccol[i * 3 + 2] = (col & 255) / 255

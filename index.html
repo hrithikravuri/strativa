@@ -7,7 +7,20 @@
   <meta name="description" content="Strativa Tech Solutions — strategic IT staffing, consulting and project delivery. One sheet of paper. One right person. Everything changes." />
   <meta property="og:title" content="Strativa — The Right One" />
   <meta property="og:description" content="We don't search through resumes. We find the right one." />
-  <meta name="theme-color" content="#F4F5F9" />
+  <meta name="theme-color" content="#0a0a0b" />
+  <meta name="color-scheme" content="dark" />
+  <!-- Critical boot paint. The stylesheets are pulled in by /src/main.ts, so
+       until that module executes the page is whatever the UA paints — i.e. a
+       full-screen flash of white ahead of a carbon site. Carbon here, and the
+       #loader veil too so it is already right on its first frame.
+       Values are literal because tokens.css has not loaded yet: keep in step
+       with --carbon, --loader-bg and --z-loader. The real rules in overlay.css
+       land after this and take over (the fade-out lives there). -->
+  <style>
+    html, body { background: #0a0a0b; }
+    #loader { position: fixed; inset: 0; z-index: 50; /* --z-loader */
+      background: radial-gradient(120% 110% at 50% 40%, #0d0d0f 0%, #0a0a0b 55%, #050506 100%); }
+  </style>
   <link rel="preload" href="/fonts/ArchivoBlack.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preload" href="/fonts/SpaceGrotesk.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preload" href="/fonts/Inter.ttf" as="font" type="font/ttf" crossorigin />
@@ -22,7 +35,7 @@
   <!-- DOM overlay (HUD, copy blocks, panels) -->
   <div id="overlay"></div>
 
-  <!-- Boot cover — a whisper-quick porcelain veil; the vortex load-in is the loader -->
+  <!-- Boot cover — a whisper-quick carbon veil; the vortex load-in is the loader -->
   <div id="loader" role="status" aria-label="Loading Strativa"></div>
 
   <!-- Semantic content for SEO / no-JS / assistive tech -->

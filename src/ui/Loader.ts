@@ -2,9 +2,13 @@ import { bus, state } from '../core/Bus'
 
 /**
  * Readiness gate for the load-in. There's no visible loading UI any more — the
- * vortex flourish itself is the loader — so this just holds a plain porcelain
+ * vortex flourish itself is the loader — so this just holds a plain carbon
  * cover over the pre-render, then fades it and emits 'loaded' (which starts the
  * intro flourish). Progress elements are optional.
+ *
+ * The cover is painted twice on purpose: once inline in index.html <head> (so
+ * the very first frame is carbon rather than a flash of UA white) and once by
+ * #loader in overlay.css, which is what actually fades out.
  */
 export class Loader {
   private el = document.getElementById('loader')

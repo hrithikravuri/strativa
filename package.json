@@ -1,10 +1,10 @@
 {
-  "name": "strativa-v4",
+  "name": "strativa-carbon",
   "version": "1.0.0",
-  "description": "",
+  "description": "Strativa \u2014 Carbon & Sodium direction (fork of v4)",
   "main": "index.js",
   "scripts": {
-    "dev": "vite --port 5175",
+    "dev": "vite --port 5177 --strictPort --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --port 4173"
   },

@@ -22,7 +22,8 @@ export class PaperStation extends Station {
   private floor!: ReturnType<typeof makeFloor>
 
   build(): void {
-    this.floor = makeFloor(260, { grid: 0.10, cell: 1.8, glow: C.indigo })
+    // structure only — nothing has been found yet, so no sodium anywhere in this chapter
+    this.floor = makeFloor(260, { grid: 0.10, cell: 1.8, glow: C.smoke })
     this.group.add(this.floor)
 
     this.vortex = new PaperVortex(this.engine.q.swarmCount)
@@ -35,17 +36,21 @@ export class PaperStation extends Station {
     // god-ray core of the coming funnel (invisible until the storm gathers)
     const core = new CylinderGeometry(0.8, 2.6, 27, 24, 1, true)
     this.godray = new Mesh(core, new MeshBasicMaterial({
-      color: C.violet, transparent: true, opacity: 0, blending: AdditiveBlending,
+      // a shaft of plain light, not a hue — bone additive at 0.11 sits under the bloom threshold
+      color: C.bone, transparent: true, opacity: 0, blending: AdditiveBlending,
       side: DoubleSide, depthWrite: false, fog: false,
     } as any))
     this.godray.position.y = 13.5
-    this.group.add(this.godray)
+    // Not added: additive bone over carbon reads as a solid grey slab behind the vortex
+    // rather than as a shaft of light. Left constructed so the scene's opacity animation
+    // keeps working untouched; it simply never reaches the graph.
+    this.godray.visible = false
 
     // debris skirt sliding on the floor once the vortex is alive
     this.skirt = new Mesh(
       new CylinderGeometry(5.2, 6.8, 0.9, 40, 1, true),
       new MeshBasicMaterial({
-        color: 0xcfd0ea, transparent: true, opacity: 0, blending: AdditiveBlending,
+        color: C.smoke, transparent: true, opacity: 0, blending: AdditiveBlending,
         side: DoubleSide, depthWrite: false, fog: false,
       } as any),
     )
@@ -53,12 +58,14 @@ export class PaperStation extends Station {
     this.group.add(this.skirt)
 
     // atmosphere: distant haze bands + ground mist
-    for (const [z, y, o] of [[-44, 12, 0.5], [-30, 6, 0.32]] as const) {
-      const hz = makeHazeCard(0xe8e6f6, 170, 60, o)
+    // haze cards are ADDITIVE now — they are light added to the air, so they are dim smoke,
+    // never a near-white film (which on carbon would only kill whatever it crosses)
+    for (const [z, y, o] of [[-44, 12, 0.38], [-30, 6, 0.24]] as const) {
+      const hz = makeHazeCard(C.smoke, 170, 60, o)
       hz.position.set(4, y, z)
       this.group.add(hz)
     }
-    const mist = makeMist(120, 0xffffff, 0.2)
+    const mist = makeMist(120, C.slate, 0.2)
     ;(this as any).mist = mist
     this.group.add(mist)
     // (no typography here — the vortex is the wordless load-in)
@@ -109,8 +116,8 @@ export class PaperStation extends Station {
     this.vortex.motes.visible = l < 0.6
 
     ;(this.godray.material as MeshBasicMaterial).opacity = 0.11 * spawn * (1 - accel * 0.4)
-    this.godray.rotation.y = time * 0.5
-    this.skirt.rotation.y = -time * 1.4
+    this.godray.rotation.y = time * 0.2
+    this.skirt.rotation.y = time * 0.12
     ;(this.skirt.material as MeshBasicMaterial).opacity = 0.15 * spawn
 
     // the plunge pierces the veil — aberration + a breath of white at the seam

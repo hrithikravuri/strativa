@@ -50,7 +50,7 @@ export class Dial {
 
   private refresh(): void {
     this.el.querySelectorAll('.dial-item').forEach((b, i) => {
-      b.classList.toggle('current', i === state.chapterIndex)
+      b.classList.toggle('current', Number((b as HTMLElement).dataset.i) === state.chapterIndex)
       const th = b.querySelector('.d-thumb') as HTMLElement
       if (this.thumbs[i]) th.style.backgroundImage = `url(${this.thumbs[i]})`
     })

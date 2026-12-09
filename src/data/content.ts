@@ -119,18 +119,31 @@ export const ASCENT = {
   },
 }
 
-/** Chapter 9 — the prism splits one light into nine practice bands. */
+/**
+ * Chapter 9 — the prism splits one light into nine practice bands.
+ *
+ * These nine are THE colour release of the whole site: chapters 01–08 are
+ * carbon, bone and a single sodium light, and this is the one place a second
+ * hue is allowed. The ramp therefore runs OUT OF the sodium (#ff5a00, band 2)
+ * and cools from there, and it never reaches violet — a violet band would read
+ * as the old palette leaking back in rather than as the prism firing.
+ *
+ * Order is load-bearing: s09_spectrum reads SERVICES[i].color for beam i and
+ * for the band-card bar, so index == position in the ramp. Same nine values as
+ * C.spectrum / HEAT in src/materials/Palette.ts and --sp-1..--sp-9 in
+ * tokens.css — if one moves, move all three.
+ */
 export interface Service { name: string; blurb: string; color: string }
 export const SERVICES: Service[] = [
-  { name: 'Web Development',        blurb: 'Web experiences built from scratch with modern tools — from first line to launch.',      color: '#22d3ee' },
-  { name: 'Application Development', blurb: 'Application design and development, delivered product-grade, end to end.',              color: '#3b82f6' },
-  { name: 'Business Analysis',      blurb: 'Analysis and reporting capabilities that keep every decision measurable.',               color: '#4f46e5' },
-  { name: 'Project Management',     blurb: 'Plans, platforms and people orchestrated to ship on time, every time.',                  color: '#8b5cf6' },
-  { name: 'System Analysis',        blurb: 'Architectures and test platforms analyzed to formulate a vision for growth.',            color: '#c026d3' },
-  { name: 'Quality Assurance',      blurb: 'Automation frameworks for business-critical products — quality engineered in.',          color: '#ec4899' },
-  { name: 'Data & Databases',       blurb: 'Database design and administration — complete packages in support of your data needs.',  color: '#f43f5e' },
-  { name: 'Software Engineering',   blurb: 'Principles of software engineering across design, development, testing and evaluation.', color: '#f97316' },
-  { name: 'Technical Writing',      blurb: 'Documentation that makes complex systems legible, maintainable and auditable.',          color: '#f59e0b' },
+  { name: 'Web Development',        blurb: 'Web experiences built from scratch with modern tools — from first line to launch.',      color: '#ff2e00' },
+  { name: 'Application Development', blurb: 'Application design and development, delivered product-grade, end to end.',              color: '#ff5a00' },
+  { name: 'Business Analysis',      blurb: 'Analysis and reporting capabilities that keep every decision measurable.',               color: '#ff8a00' },
+  { name: 'Project Management',     blurb: 'Plans, platforms and people orchestrated to ship on time, every time.',                  color: '#ffb800' },
+  { name: 'System Analysis',        blurb: 'Architectures and test platforms analyzed to formulate a vision for growth.',            color: '#ffe14b' },
+  { name: 'Quality Assurance',      blurb: 'Automation frameworks for business-critical products — quality engineered in.',          color: '#a8d94a' },
+  { name: 'Data & Databases',       blurb: 'Database design and administration — complete packages in support of your data needs.',  color: '#3fc4a0' },
+  { name: 'Software Engineering',   blurb: 'Principles of software engineering across design, development, testing and evaluation.', color: '#2a9ad6' },
+  { name: 'Technical Writing',      blurb: 'Documentation that makes complex systems legible, maintainable and auditable.',          color: '#2b5fb8' },
 ]
 
 /** Technology expertise chips shown alongside the spectrum. */

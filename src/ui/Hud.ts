@@ -1,12 +1,29 @@
 import { bus, state } from '../core/Bus'
 import { BRAND, CHAPTERS } from '../data/content'
+import { HEAT } from '../materials/Palette'
 
 const S_PATH = 'M63 12 L30 12 Q18 12 18 24 L18 40 Q18 52 30 52 L58 52 Q66 52 66 58 Q66 64 58 64 L20 88 L70 88 Q82 88 82 76 L82 60 Q82 48 70 48 L42 48 Q34 48 34 42 Q34 36 42 36 L80 12 Z'
 
+const hex = (v: number): string => `#${v.toString(16).padStart(6, '0')}`
+
+/**
+ * The mark, in the two states the story gives it.
+ *
+ * mono — chapters 01–08. Rule 3: no second hue before the prism, so the mark is
+ * a smoke→bone BRIGHTNESS ramp, the same one `--grad` and the `.g` headline
+ * spans use. It reads as lit metal rather than as a coloured badge.
+ *
+ * spectrum — chapter 09 fires 'spectrum' and the mark splits into the rule-4
+ * heat ramp. Stops are sampled straight out of HEAT (== C.spectrum ==
+ * --sp-1..--sp-9 == SERVICES[].color) so the logo can never drift away from the
+ * nine beams it is supposed to be echoing.
+ */
 export function logoSVG(spectrum = false): string {
   const stops = spectrum
-    ? `<stop offset="0" stop-color="#22d3ee"/><stop offset=".35" stop-color="#4f46e5"/><stop offset=".65" stop-color="#c026d3"/><stop offset="1" stop-color="#f97316"/>`
-    : `<stop class="a" offset="0" stop-color="#4f46e5"/><stop class="b" offset="1" stop-color="#8b5cf6"/>`
+    ? [0, 2, 4, 6, 8]
+        .map((i, n, a) => `<stop offset="${(n / (a.length - 1)).toFixed(2)}" stop-color="${hex(HEAT[i])}"/>`)
+        .join('')
+    : `<stop class="a" offset="0" stop-color="#78736a"/><stop class="b" offset="1" stop-color="#f5f1e8"/>`
   const id = spectrum ? 'sgradPoly' : 'sgradMono'
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1" class="s-mono">${stops}</linearGradient></defs><path fill="url(#${id})" d="${S_PATH}"/></svg>`
 }

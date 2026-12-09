@@ -201,7 +201,7 @@ if (location.search.includes('debug')) {
     },
   }
   const d = document.createElement('div')
-  d.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:99;font:11px monospace;color:#4f46e5;background:rgba(255,255,255,.8);padding:6px 10px;border-radius:8px'
+  d.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:99;font:11px monospace;color:#ff5a00;background:rgba(10,10,11,.82);padding:6px 10px;border-radius:8px'
   document.body.appendChild(d)
   setInterval(() => {
     d.textContent = `t=${state.t.toFixed(3)} ch=${state.chapterIndex + 1} q=T${state.quality} calls=${engine.renderer.info.render.calls} tris=${(engine.renderer.info.render.triangles / 1000).toFixed(0)}k`

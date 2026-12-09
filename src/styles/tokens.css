@@ -1,19 +1,94 @@
-/* ————— Strativa design tokens (Blueprint §5) ————— */
+/* ————— Strativa design tokens — CARBON & SODIUM ————— */
+/*
+ * Seven values, and that is the whole system. Mirrors `C` in
+ * src/materials/Palette.ts — the 3D world and the DOM overlay must agree, so if
+ * one moves, move the other.
+ *
+ *   RULE 1  Sodium is a LIGHT, never a fill. Emission, bloom, or one solid CTA
+ *           pill. Never a background, never a large flat area, never a tint.
+ *   RULE 2  Bone is warm on purpose — #f5f1e8, never #ffffff. Pure white on
+ *           neutral carbon reads as a cut-out sticker; warm bone reads as lit.
+ *   RULE 3  No second hue before the prism chapter (s09_spectrum). Not links,
+ *           not hover, not rails. Emphasis is brightness and weight only.
+ *   RULE 4  The prism is the one colour release: --sp-1..--sp-9 below.
+ */
 :root {
-  --porcelain: #f4f5f9;
-  --paper: #ffffff;
-  --ink: #0b102e;
-  --abyss: #070a1f;
-  --indigo: #4f46e5;
-  --violet: #8b5cf6;
-  --signal: #3b82f6;
+  /* the world is dark — let the UA render scrollbars, form controls and the
+     <select> dropdown to match, or each one arrives as a slab of white */
+  color-scheme: dark;
 
-  /* spectrum — earned at S7 climax */
-  --sp-1: #22d3ee; --sp-2: #3b82f6; --sp-3: #4f46e5; --sp-4: #8b5cf6;
-  --sp-5: #c026d3; --sp-6: #ec4899; --sp-7: #f43f5e; --sp-8: #f97316; --sp-9: #f59e0b;
+  --carbon: #0a0a0b;   /* the world. TRUE NEUTRAL BLACK — not navy, not charcoal-blue */
+  --ash:    #141416;   /* panels, cards, near-ground surfaces */
+  --slate:  #1d1d20;   /* borders, seams, inert structure */
+  --bone:   #f5f1e8;   /* the figures and the type. WARM off-white */
+  --smoke:  #78736a;   /* inert marks, rules, decorative de-emphasis */
+  --sodium: #ff5a00;   /* THE ONE RIGHT PERSON. the only hue in the site */
+  --ember:  #7a1e00;   /* glow falloff, tails, inactive heat */
 
-  --grad: linear-gradient(100deg, var(--indigo), var(--violet));
-  --grad-spectrum: linear-gradient(100deg, var(--sp-2), var(--sp-4), var(--sp-6), var(--sp-8));
+  /* ————— Type scale —————
+     The world inverted: type is the light now. Ratios are measured against
+     --carbon; anything carrying meaning at small size clears WCAG AA (4.5:1).
+     Prefer these over layering `opacity` on bone — opacity stacks with the
+     block-reveal opacity and quietly drops labels under 3:1. */
+  --type:      var(--bone);              /* headlines, primary copy      17.6:1 */
+  --type-2:    rgba(245, 241, 232, 0.72); /* body, leads, quotes           9.2:1 */
+  --type-3:    rgba(245, 241, 232, 0.55); /* kickers, labels, meta, cites  5.7:1 */
+  --type-mute: var(--smoke);             /* decorative only — NOT small copy 4.2:1 */
+
+  /* ————— Surfaces —————
+     Cards over the live 3D are DARK glass. A pale translucent film has nothing
+     to tint on carbon; it just fogs whatever it crosses. */
+  --surface:   var(--ash);
+  --surface-2: rgba(20, 20, 22, 0.72);   /* ash glass, pairs with backdrop-filter */
+  --sunk:      rgba(10, 10, 11, 0.55);   /* inputs — a well cut into a panel */
+  --scrim:     rgba(10, 10, 11, 0.72);
+  --scrim-hard: rgba(10, 10, 11, 0.94);
+
+  /* ————— Hairlines —————
+     Bone-alpha, never a dark line: on carbon a dark border is invisible, so an
+     edge has to be LIT. Same trick the rig uses to read a silhouette off black.
+     --hair matches the rgba(245,241,232,.12) already inlined in s07_engine. */
+  --hair:   rgba(245, 241, 232, 0.12);   /* seams, dividers, resting borders */
+  --hair-2: rgba(245, 241, 232, 0.22);   /* interactive at rest */
+  --hair-3: rgba(245, 241, 232, 0.38);   /* hover */
+
+  /* ————— Sodium, as light —————
+     Only ever a glow, an outline or the one CTA pill. Never `background` on
+     anything with area. */
+  --sodium-glow:   rgba(255, 90, 0, 0.55);
+  --sodium-glow-2: rgba(255, 90, 0, 0.75);
+  --sodium-veil:   rgba(255, 90, 0, 0.14); /* focus halo — a bloom, not a surface */
+
+  /* Boot cover. Sits inside the same #050506→#0a0a0b band the engine's
+     setLightMood() resolves the fog to, so the handoff to the world is seamless. */
+  --loader-bg: radial-gradient(120% 110% at 50% 40%, #0d0d0f 0%, #0a0a0b 55%, #050506 100%);
+
+  /* ————— RULE 4 · the prism ramp —————
+     Runs out of the sodium and cools. Never touches violet. Do not use any of
+     these before chapter 09. Identical to C.spectrum / HEAT in Palette.ts. */
+  --sp-1: #ff2e00; --sp-2: #ff5a00; --sp-3: #ff8a00;
+  --sp-4: #ffb800; --sp-5: #ffe14b; --sp-6: #a8d94a;
+  --sp-7: #3fc4a0; --sp-8: #2a9ad6; --sp-9: #2b5fb8;
+
+  /* Pre-prism emphasis is BRIGHTNESS, so --grad is a smoke→bone ramp, not a
+     hue ramp. It keeps its name because `.g`, `.p-k` and friends set
+     `color: transparent` over it — leave it undefined and that type vanishes. */
+  --grad: linear-gradient(100deg, var(--smoke), var(--bone));
+  --grad-spectrum: linear-gradient(100deg, var(--sp-1), var(--sp-3), var(--sp-5), var(--sp-7), var(--sp-9));
+  --grad-heat: linear-gradient(100deg, var(--sp-2), var(--sp-4)); /* warm half — post-prism accents */
+
+  /* ————— Legacy aliases —————
+     Kept so nothing outside this file has to change (s10_cascade still reads
+     --indigo). Note --indigo lands on type here but on `slate` in Palette.ts:
+     in the DOM it was always an accent-TEXT role, in the 3D world it was grid
+     seams and plinth trim. Different jobs, so different homes. */
+  --porcelain: var(--carbon);
+  --paper:     var(--bone);
+  --ink:       var(--bone);   /* the world inverted — type is the light now */
+  --abyss:     var(--carbon);
+  --indigo:    var(--type-3);
+  --violet:    var(--smoke);
+  --signal:    var(--sodium); /* this one genuinely marked "found" */
 
   --font-display: 'Archivo Black', 'Arial Black', sans-serif;
   --font-text: 'Inter V', 'Inter', system-ui, sans-serif;

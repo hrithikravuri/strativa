@@ -35,15 +35,17 @@ export class DepthStation extends Station {
       pos.setXYZ(i, x * s, y * s * 1.4, z * s) // stretched vertically
     }
     bergGeo.computeVertexNormals()
-    // V2: hotter, electric — the glowing mass below is the whole metaphor
-    const bergMat = gradientGlowMaterial(0x1a1055, 0xa78bfa, 0.95, false)
+    // the glowing mass below is the whole metaphor: banked coal at the bottom of the mass
+    // running up to sodium where it nears the waterline
+    const bergMat = gradientGlowMaterial(C.ember, C.sodium, 0.9, false)
     this.berg = new Mesh(bergGeo, bergMat)
     this.berg.position.set(0, -19, -13)
     this.group.add(this.berg)
     ;(bergMat.uniforms.uMinY as any).value = -29
     ;(bergMat.uniforms.uMaxY as any).value = -6
 
-    // V2: the crisp WHITE PEAK above the waterline — the duality the boards demand
+    // the crisp BONE PEAK above the waterline — the duality the boards demand. Bone, never
+    // white: on carbon a pure-white peak reads as a cut-out sticker instead of a lit mass.
     const peakGeo = new IcosahedronGeometry(4.2, 2)
     const ppos = peakGeo.attributes.position
     for (let i = 0; i < ppos.count; i++) {
@@ -53,20 +55,21 @@ export class DepthStation extends Station {
       ppos.setXYZ(i, x * s, Math.max(y * s * 1.55, -0.5), z * s)
     }
     peakGeo.computeVertexNormals()
-    const peak = new Mesh(peakGeo, porcelain({ color: 0xe8ebf4, roughness: 0.62 }))
+    const peak = new Mesh(peakGeo, porcelain({ roughness: 0.62 }))
     peak.position.set(0, 1.2, -13)
     peak.castShadow = true
     this.group.add(peak)
 
+    // the heat inside the mass — ember, so the sodium stays on the surface that faces up
     const coreMat = new MeshBasicMaterial({
-      color: C.violet, transparent: true, opacity: 0.35, blending: AdditiveBlending, depthWrite: false, fog: false,
+      color: C.ember, transparent: true, opacity: 0.35, blending: AdditiveBlending, depthWrite: false, fog: false,
     } as any)
     this.core = new Mesh(new IcosahedronGeometry(3.4, 1), coreMat)
     this.core.position.copy(this.berg.position)
     this.group.add(this.core)
 
     // V2 — a RANGE of bergs: distant silhouettes for underwater scale
-    const farMatA = gradientGlowMaterial(0x0d0a30, 0x4c3f95, 0.28, false)
+    const farMatA = gradientGlowMaterial(C.carbon, C.ember, 0.28, false)
     for (const [x, y, z, s] of [[-26, -22, -34, 0.8], [22, -25, -46, 1.15], [-8, -28, -62, 1.5]] as const) {
       const fb = new Mesh(this.berg.geometry.clone(), farMatA)
       fb.position.set(x, y, z)
@@ -77,7 +80,7 @@ export class DepthStation extends Station {
       this.group.add(fb)
     }
     // deep glow haze behind everything
-    const deepHaze = makeHazeCard(0x2a2170, 180, 70, 0.5)
+    const deepHaze = makeHazeCard(C.slate, 180, 70, 0.248)
     deepHaze.position.set(0, -18, -70)
     this.group.add(deepHaze)
 
@@ -86,7 +89,7 @@ export class DepthStation extends Station {
       const sh = new Mesh(
         new PlaneGeometry(3.2 + i, 34),
         new MeshBasicMaterial({
-          color: 0x8b9cf6, transparent: true, opacity: 0.05, blending: AdditiveBlending,
+          color: C.bone, transparent: true, opacity: 0.05, blending: AdditiveBlending,
           side: DoubleSide, depthWrite: false, fog: false,
         } as any),
       )
@@ -108,16 +111,16 @@ export class DepthStation extends Station {
     }
     bg.setAttribute('position', new BufferAttribute(bpos, 3))
     this.bubbles = new Points(bg, new PointsMaterial({
-      color: 0xaab6ff, size: 0.12, transparent: true, opacity: 0.55, sizeAttenuation: true,
+      color: C.smoke, size: 0.12, transparent: true, opacity: 0.55, sizeAttenuation: true,
       depthWrite: false, map: getParticleTexture(),
     }))
     this.group.add(this.bubbles)
 
     // ——— split 3D type (V2: monumental, tilted, interleaved with the berg) ———
-    const above = makeText(DEPTH.above, { size: 1.9, color: C.ink })
+    const above = makeText(DEPTH.above, { size: 1.9, color: C.bone })
     above.position.set(-1, 3.6, -7)
     above.rotation.z = 0.04
-    const below = makeText(DEPTH.below, { size: 1.7, color: 0xffffff })
+    const below = makeText(DEPTH.below, { size: 1.7, color: C.bone })
     below.position.set(0.5, -8.6, -4.5)
     below.rotation.z = -0.035
     ;(below.material as any).toneMapped = false
@@ -168,9 +171,9 @@ export function addDepthBlocks(blocks: Blocks): void {
     className: 'light',
     style: { left: '6vw', top: '18vh', maxWidth: '460px' },
     html: `
-      <div class="kicker" style="color:#a9b4ff">${DEPTH.kicker}</div>
-      <h2 style="font-size: clamp(26px, 2.8vw, 40px)">${DEPTH.h[0]}<br>${DEPTH.h[1]} <span class="g" style="background:linear-gradient(100deg,#7c9bff,#b18cff);-webkit-background-clip:text;background-clip:text">${DEPTH.h[2]}</span></h2>
-      <p class="lead" style="color:rgba(255,255,255,.72)">${DEPTH.lead}</p>
+      <div class="kicker" style="color:#78736a">${DEPTH.kicker}</div>
+      <h2 style="font-size: clamp(26px, 2.8vw, 40px)">${DEPTH.h[0]}<br>${DEPTH.h[1]} <span class="g" style="background:linear-gradient(100deg,#78736a,#f5f1e8);-webkit-background-clip:text;background-clip:text">${DEPTH.h[2]}</span></h2>
+      <p class="lead" style="color:rgba(245,241,232,.72)">${DEPTH.lead}</p>
     `,
     parallax: 16,
   })
@@ -180,7 +183,7 @@ export function addDepthBlocks(blocks: Blocks): void {
       range: [0.550 + i * 0.008, 0.578 + i * 0.006],
       className: 'light',
       style: { right: '7vw', top: `${34 + i * 13}vh`, maxWidth: '280px' },
-      html: `<div class="kicker" style="color:#a9b4ff">0${i + 1} — ${label}</div>`,
+      html: `<div class="kicker" style="color:#78736a">0${i + 1} — ${label}</div>`,
     })
   })
 }

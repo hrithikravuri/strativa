@@ -5,8 +5,13 @@ import {
 import { C, getFigurineGeometry } from '../materials/Palette'
 
 /**
- * GPU-instanced porcelain crowd (Blueprint S1). Idle sway in vertex shader,
- * lens lift+tint via uLens uniform (world xz + radius).
+ * GPU-instanced BONE crowd (Blueprint S1). Idle sway in vertex shader,
+ * lens lift + emissive lift via the uLens uniform (world xz + radius).
+ *
+ * Carbon direction: the crowd is the only light in the frame — thousands of identical
+ * warm off-white figures standing in a black world. They carry NO hue: the lens
+ * highlight is a brightness lift, not a tint, because sodium belongs to exactly one
+ * figure and spending it on a patch of the crowd destroys the whole mechanism.
  */
 export class Crowd {
   mesh: InstancedMesh
@@ -21,7 +26,11 @@ export class Crowd {
 
   constructor(count: number, area = 90, clearing = 3.2, seed = 1) {
     const geo = getFigurineGeometry()
-    const mat = new MeshStandardMaterial({ color: 0xf6f7fb, roughness: 0.42, metalness: 0.02, envMapIntensity: 0.7 })
+    // Bone, never #ffffff / never the old cool 0xf6f7fb: a cool near-white on neutral carbon
+    // reads as a cut-out sticker, a warm bone reads as LIT. Roughness up and env way down to
+    // match porcelain() — the environment is a near-black box now, so anything relying on it
+    // for fill just goes flat; the key + bone rim are what carve these silhouettes.
+    const mat = new MeshStandardMaterial({ color: C.bone, roughness: 0.52, metalness: 0.02, envMapIntensity: 0.42 })
 
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.uTime = this.uniforms.uTime
@@ -49,7 +58,13 @@ export class Crowd {
         .replace('#include <common>', `#include <common>
           varying float vLift;`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-          totalEmissiveRadiance += vec3(0.31, 0.275, 0.9) * vLift * 0.38;`)
+          // The lens lift used to add a periwinkle tint — a second hue on a whole PATCH of
+          // the crowd. It is now a pure brightness lift in warm bone: the search light lands
+          // here, it does not recolour anyone. totalEmissiveRadiance is LINEAR working space
+          // (fact A/B), so these are the linear channels of #f5f1e8, not the sRGB bytes.
+          // Held at 0.26 on purpose: raw bloom threshold is now 0.16 luma, so the lifted
+          // figures get a whisper of halo without competing with the one that burns.
+          totalEmissiveRadiance += vec3(0.913, 0.880, 0.807) * vLift * 0.26;`)
     }
 
     this.mesh = new InstancedMesh(geo, mat, count)
@@ -60,9 +75,12 @@ export class Crowd {
     sc.width = sc.height = 128
     const sx = sc.getContext('2d')!
     const sg = sx.createRadialGradient(64, 64, 4, 64, 64, 62)
-    sg.addColorStop(0, 'rgba(11,16,46,0.5)')
-    sg.addColorStop(0.6, 'rgba(11,16,46,0.18)')
-    sg.addColorStop(1, 'rgba(11,16,46,0)')
+    // carbon, not navy — same values as makeContactShadow(). On a black floor this no longer
+    // reads as a shadow so much as an occluder that eats the LIFTED grid seams under each
+    // figure, which is exactly what grounds them now that the floor's structure is additive.
+    sg.addColorStop(0, 'rgba(6,6,7,0.5)')
+    sg.addColorStop(0.6, 'rgba(6,6,7,0.18)')
+    sg.addColorStop(1, 'rgba(6,6,7,0)')
     sx.fillStyle = sg
     sx.fillRect(0, 0, 128, 128)
     const shadowGeo = new PlaneGeometry(0.9, 0.9)

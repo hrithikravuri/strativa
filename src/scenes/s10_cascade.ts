@@ -6,8 +6,8 @@ import { CamPose } from '../core/Engine'
 import { Station } from '../core/SceneManager'
 import { bus, state } from '../core/Bus'
 import {
-  makeFloor, makeGradientText, makeHazeCard, makeMist, makeShadowCatcher, makeText,
-  porcelain, violetGlass, C, FONT_MONO,
+  glass, makeFloor, makeGradientText, makeHazeCard, makeMist, makeShadowCatcher, makeText,
+  porcelain, C, HEAT, FONT_MONO,
 } from '../materials/Palette'
 import { Blocks } from '../ui/Blocks'
 import { CASCADE, TESTIMONIALS } from '../data/content'
@@ -37,7 +37,12 @@ export class CascadeStation extends Station {
   private counted = false
 
   build(): void {
-    this.floor = makeFloor(300, { grid: 0.2, cell: 2.6, circuit: 0.5, glow: C.violet })
+    // one move, spreading: the circuit energy running out along the floor is the impact
+    // itself, so it is sodium. (We are past the prism — heat is earned from here on.)
+    // circuit dashes at 0.5 in SODIUM across a 300-unit floor is the largest sodium surface
+    // in the site — a fill, not a light (rule 1), and bloom then spreads it frame-wide.
+    // Ember at half strength keeps the cascade feeling energised without owning the frame.
+    this.floor = makeFloor(300, { base: C.carbon, grid: 0.2, cell: 2.6, circuit: 0.26, glow: C.ember })
     this.group.add(this.floor)
 
     const dGeo = new BoxGeometry(0.5, 4.4, 2.4)
@@ -49,18 +54,20 @@ export class CascadeStation extends Station {
       const s = i / (N_DOM - 1)
       const { x, z, tx, tz } = curve(s)
       const g = new Group()
-      // V2: the first five dominoes carry the spectrum — color IS the depth cue
+      // the first five carry the heat ramp — but as EMISSION, never as albedo: a saturated
+      // orange slab would be a flat colour fill, which is the one thing the hue may not be.
+      // Dark ash bodies that glow from inside read hotter on carbon than painted ones do.
       const lead = i < 5
-      const bodyMat = porcelain({ color: lead ? C.spectrum[2 + i] : 0xfbfcff, roughness: lead ? 0.3 : 0.25 })
+      const bodyMat = porcelain({ color: C.ash, roughness: lead ? 0.3 : 0.25 })
       if (lead) {
-        bodyMat.emissive.setHex(C.spectrum[2 + i])
-        bodyMat.emissiveIntensity = 0.28
+        bodyMat.emissive.setHex(HEAT[2 + i])
+        bodyMat.emissiveIntensity = 0.35
       }
       const body = new Mesh(dGeo, bodyMat)
       g.add(body)
 
-      // spectrum edge light — glowing rims on both faces (color earned from the prism)
-      const col = new Color(C.spectrum[i % 9])
+      // heat-ramp edge light — glowing rims on both faces (colour earned from the prism)
+      const col = new Color(HEAT[i % 9])
       const rimMat = new MeshBasicMaterial({ color: col, fog: false, toneMapped: false } as any)
       for (const fx of [0.26, -0.26]) {
         for (const fz of [1.06, -1.06]) {
@@ -78,7 +85,7 @@ export class CascadeStation extends Station {
         c.width = c.height = 256
         const x2 = c.getContext('2d')!
         const grad = x2.createLinearGradient(40, 40, 210, 210)
-        grad.addColorStop(0, '#4f46e5'); grad.addColorStop(1, '#8b5cf6')
+        grad.addColorStop(0, '#ff5a00'); grad.addColorStop(1, '#ffb800')
         x2.fillStyle = grad
         x2.font = '900 190px Arial'
         x2.textAlign = 'center'; x2.textBaseline = 'middle'
@@ -101,7 +108,7 @@ export class CascadeStation extends Station {
 
     // V2 — depth dressing: shadows, second cascade on the horizon, haze bands
     this.group.add(makeShadowCatcher(180, 0.15))
-    const farMat = porcelain({ color: 0xeceef7, roughness: 0.5 })
+    const farMat = porcelain({ color: C.smoke, roughness: 0.55 })
     for (let i = 0; i < 10; i++) {
       const fd = new Mesh(new BoxGeometry(0.5, 4.4, 2.4), farMat)
       fd.position.set(-10 + i * 6.5, 2.2, -34 - (i % 3) * 5)
@@ -109,10 +116,10 @@ export class CascadeStation extends Station {
       fd.rotation.z = i < 5 ? 0 : -1.2 // half already fallen — a story in the distance
       this.group.add(fd)
     }
-    const hz1 = makeHazeCard(0xf0e6e0, 220, 60, 0.55)
+    const hz1 = makeHazeCard(C.slate, 220, 60, 0.26)
     hz1.position.set(30, 10, -60)
     this.group.add(hz1)
-    const mist = makeMist(150, 0xfff6f0, 0.18)
+    const mist = makeMist(150, C.slate, 0.18)
     ;(this as any).mist = mist
     this.group.add(mist)
 
@@ -122,15 +129,15 @@ export class CascadeStation extends Station {
       const s = i / (N_DOM - 1)
       const { x, z, tx, tz } = curve(s)
       const g = new Group()
-      const pane = new Mesh(new PlaneGeometry(7.4, 4.2), violetGlass(0.24))
+      const pane = new Mesh(new PlaneGeometry(7.4, 4.2), glass(0.24))
       pane.material.side = 2
-      const title = makeText(ind.name.toUpperCase(), { size: 0.52, color: C.ink, anchorX: 'center' })
+      const title = makeText(ind.name.toUpperCase(), { size: 0.52, color: C.bone, anchorX: 'center' })
       title.position.set(0, 0.9, 0.05)
       const blurb = makeText(ind.blurb, {
-        size: 0.28, font: FONT_MONO, color: 0x3c4468, maxWidth: 6.4, align: 'center', letterSpacing: 0.04,
+        size: 0.28, font: FONT_MONO, color: C.smoke, maxWidth: 6.4, align: 'center', letterSpacing: 0.04,
       })
       blurb.position.set(0, -0.2, 0.05)
-      const num = makeText(`0${k + 1}`, { size: 0.9, color: C.spectrum[(i) % 9], opacity: 0.9 })
+      const num = makeText(`0${k + 1}`, { size: 0.9, color: HEAT[(i) % 9], opacity: 0.9 })
       num.position.set(-3.0, 1.3, 0.05)
       g.add(pane, title, blurb, num)
       // all panes on the N+ side of the curve (camera travels on N−)
@@ -143,10 +150,11 @@ export class CascadeStation extends Station {
     })
 
     // ——— type painted on the floor along the run (aligned to the camera's travel) ———
-    const t1 = makeText('ONE MOVE.', { size: 2.6, color: C.ink, opacity: 0.34 })
+    const t1 = makeText('ONE MOVE.', { size: 2.6, color: C.bone, opacity: 0.34 })
     t1.rotation.set(-Math.PI / 2, 0, 0.42)
     t1.position.set(4, 0.05, 13)
-    const t2 = makeGradientText('ENDLESS IMPACT.', { size: 2.6 }, C.signal, 0xf97316)
+    // sodium → amber: the same hot end of the ramp the lead dominoes are glowing with
+    const t2 = makeGradientText('ENDLESS IMPACT.', { size: 2.6 }, HEAT[1], HEAT[3])
     t2.rotation.set(-Math.PI / 2, 0, -0.5)
     t2.position.set(28, 0.05, -10)
     ;(t2 as any).fillOpacity = 0.75
@@ -225,7 +233,7 @@ export function addCascadeBlocks(blocks: Blocks): void {
     style: { left: '6vw', top: '16vh', maxWidth: '420px' },
     html: `
       <div class="kicker">${CASCADE.kicker} — CLIENT SUCCESS</div>
-      <h2 style="font-size: clamp(28px, 3vw, 42px)">${CASCADE.h[0]}<br><span class="g" style="background:linear-gradient(100deg,#3b82f6,#f97316);-webkit-background-clip:text;background-clip:text">${CASCADE.h[1]}</span></h2>
+      <h2 style="font-size: clamp(28px, 3vw, 42px)">${CASCADE.h[0]}<br><span class="g" style="background:linear-gradient(100deg,#ff5a00,#ffb800);-webkit-background-clip:text;background-clip:text">${CASCADE.h[1]}</span></h2>
       <p class="lead">${CASCADE.lead}</p>
     `,
     parallax: 16,
@@ -246,7 +254,7 @@ export function addCascadeBlocks(blocks: Blocks): void {
   wrap.className = 'testi-wrap'
   wrap.id = 'testi-wrap'
   wrap.innerHTML = `
-    <div class="kicker" style="font-family:var(--font-mono);font-size:10px;letter-spacing:.4em;color:var(--indigo);margin-bottom:14px">CLIENTS & VOICES</div>
+    <div class="kicker" style="font-family:var(--font-mono);font-size:10px;letter-spacing:.4em;color:#78736a;margin-bottom:14px">CLIENTS & VOICES</div>
     ${TESTIMONIALS.map((t, i) => `
       <div class="testi-card ${i === 0 ? 'active' : ''}" data-i="${i}">
         <q>${t.q}</q><cite>${t.a}</cite>

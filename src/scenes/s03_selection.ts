@@ -1,5 +1,5 @@
 import {
-  AdditiveBlending, CanvasTexture, CylinderGeometry, Mesh, MeshBasicMaterial,
+  AdditiveBlending, CylinderGeometry, Mesh, MeshBasicMaterial,
   MeshStandardMaterial, PlaneGeometry,
 } from 'three'
 import { CamPose } from '../core/Engine'
@@ -9,13 +9,14 @@ import { Crowd } from '../actors/Crowd'
 import { Claw } from '../actors/Claw'
 import { Protagonist } from '../actors/Protagonist'
 import {
-  makeFloor, makeGradientText, makeHazeCard, makeMist, makeShadowCatcher, makeText, C,
+  dashedRingTexture, makeFloor, makeGradientText, makeHazeCard, makeMist, makeShadowCatcher,
+  makeText, C,
 } from '../materials/Palette'
 import { Blocks } from '../ui/Blocks'
 import { SELECTION } from '../data/content'
 
 const CLAW_HIGH = 24
-const CLAW_GRIP = 3.06
+const CLAW_GRIP = 1.7
 const LIFT = 8.6
 
 /**
@@ -34,7 +35,9 @@ export class SelectionStation extends Station {
   private gripped = false
 
   build(): void {
-    this.floor = makeFloor(240, { grid: 0.3, cell: 1.35, glow: C.violet })
+    // uGlow here lights the square standing under the chosen one (and the grip ripple):
+    // it marks the found one, so it is the one place in this chapter that carries sodium
+    this.floor = makeFloor(240, { grid: 0.3, cell: 1.35, glow: C.sodium })
     ;(this.floor as any).uniforms.uSquare.value.set(0, 0, 1.35, 0.9)
     this.group.add(this.floor)
     this.group.add(makeShadowCatcher(140, 0.13))
@@ -48,16 +51,10 @@ export class SelectionStation extends Station {
     this.protagonist = new Protagonist(1.04)
     this.group.add(this.protagonist.group)
 
-    // dashed focus ring under the chosen one (carried from the search)
-    const rc = document.createElement('canvas')
-    rc.width = rc.height = 512
-    const rx = rc.getContext('2d')!
-    rx.strokeStyle = 'rgba(139,92,246,0.9)'
-    rx.lineWidth = 10
-    rx.setLineDash([34, 22])
-    rx.beginPath(); rx.arc(256, 256, 225, 0, Math.PI * 2); rx.stroke()
+    // dashed focus ring under the chosen one (carried from the search — same sodium mark)
     this.ring = new Mesh(new PlaneGeometry(5.2, 5.2), new MeshBasicMaterial({
-      map: new CanvasTexture(rc), transparent: true, opacity: 0.9, depthWrite: false, fog: false,
+      map: dashedRingTexture(), transparent: true, opacity: 0.9, depthWrite: false, fog: false,
+      blending: AdditiveBlending, toneMapped: false,
     } as any))
     this.ring.rotation.x = -Math.PI / 2
     this.ring.position.y = 0.03
@@ -67,6 +64,7 @@ export class SelectionStation extends Station {
     // ——— the claw, waiting in the sky ———
     this.claw = new Claw()
     this.claw.group.position.y = CLAW_HIGH
+    this.claw.group.scale.setScalar(0.5) // Scale down to pinch the head perfectly
     this.claw.group.traverse((o) => { (o as Mesh).castShadow = true })
     this.group.add(this.claw.group)
 
@@ -74,7 +72,7 @@ export class SelectionStation extends Station {
     this.godray = new Mesh(
       new CylinderGeometry(0.9, 3.4, 22, 32, 1, true),
       new MeshBasicMaterial({
-        color: 0xd9d2ff, transparent: true, opacity: 0, blending: AdditiveBlending,
+        color: C.bone, transparent: true, opacity: 0, blending: AdditiveBlending,
         side: 2, depthWrite: false, fog: false,
       } as any),
     )
@@ -82,15 +80,15 @@ export class SelectionStation extends Station {
     this.group.add(this.godray)
 
     // atmosphere
-    const haze = makeHazeCard(0xe7e5f6, 170, 48, 0.5)
+    const haze = makeHazeCard(C.slate, 170, 48, 0.223)
     haze.position.set(-4, 9, -48)
     this.group.add(haze)
-    const mist = makeMist(110, 0xffffff, 0.2)
+    const mist = makeMist(110, C.slate, 0.2)
     ;(this as any).mist = mist
     this.group.add(mist)
 
     // ——— 3D type ———
-    const t1 = makeText('PRECISION', { size: 2.6, color: C.ink })
+    const t1 = makeText('PRECISION', { size: 2.6, color: C.bone })
     t1.position.set(0.5, 10.6, -22)
     t1.curveRadius = 24
     const t2 = makeGradientText('OVER PROBABILITY.', { size: 1.5 })
@@ -131,7 +129,6 @@ export class SelectionStation extends Station {
     // deliberate descent with a soft settle
     const clawY = CLAW_HIGH - (CLAW_HIGH - CLAW_GRIP) * descend + lift * LIFT
     this.claw.group.position.y = clawY
-    this.claw.group.rotation.y = time * 0.08 * (1 - grip)
     this.claw.setGrip(grip)
 
     if (grip > 0.85 && !this.gripped) {

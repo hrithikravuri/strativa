@@ -1,5 +1,5 @@
 import {
-  AdditiveBlending, CanvasTexture, DoubleSide, Mesh, MeshBasicMaterial, PlaneGeometry,
+  AdditiveBlending, DoubleSide, Mesh, MeshBasicMaterial, PlaneGeometry,
   Quaternion, Vector3,
 } from 'three'
 import { CamPose } from '../core/Engine'
@@ -9,8 +9,8 @@ import { Crowd } from '../actors/Crowd'
 import { Protagonist } from '../actors/Protagonist'
 import { SearchBar } from '../actors/SearchBar'
 import {
-  chipTexture, cvTexture, getFigurineGeometry, makeFloor, makeGradientText, makeHazeCard,
-  makeMist, makeShadowCatcher, makeText, porcelain, C,
+  chipTexture, cvTexture, dashedRingTexture, getFigurineGeometry, glowTexture, makeFloor,
+  makeGradientText, makeHazeCard, makeMist, makeShadowCatcher, makeText, porcelain, C,
 } from '../materials/Palette'
 import { Blocks } from '../ui/Blocks'
 import { SEARCH, QUOTES } from '../data/content'
@@ -38,41 +38,32 @@ export class SearchStation extends Station {
   private tmpV = new Vector3()
 
   build(): void {
-    this.floor = makeFloor(240, { grid: 0.35, cell: 1.35, glow: C.indigo })
+    // uGlow drives ONLY the beam's trailing ripples and the square that lights under the
+    // match — i.e. it is the light of the search itself finding the one. Sodium is earned.
+    this.floor = makeFloor(240, { grid: 0.35, cell: 1.35, glow: C.ember })
     this.group.add(this.floor)
     this.group.add(makeShadowCatcher(150, 0.13))
 
-    this.crowd = new Crowd(this.engine.q.crowdCount, 96, 3.4, 7)
+    this.crowd = new Crowd(this.engine.q.crowdCount, 62, 3.4, 7)
     this.crowd.mesh.castShadow = true
     this.group.add(this.crowd.group)
 
     // ——— the ceremony of the found one (hidden until the match) ———
-    const rc = document.createElement('canvas')
-    rc.width = rc.height = 512
-    const rx = rc.getContext('2d')!
-    rx.strokeStyle = 'rgba(79,70,229,0.9)'
-    rx.lineWidth = 10
-    rx.setLineDash([34, 22])
-    rx.beginPath(); rx.arc(256, 256, 225, 0, Math.PI * 2); rx.stroke()
+    // the dashed target ring is the palette's own "found one" mark: sodium, in linear bytes
     this.ring = new Mesh(new PlaneGeometry(5.2, 5.2), new MeshBasicMaterial({
-      map: new CanvasTexture(rc), transparent: true, opacity: 0, depthWrite: false, fog: false,
+      map: dashedRingTexture(), transparent: true, opacity: 0, depthWrite: false, fog: false,
+      blending: AdditiveBlending, toneMapped: false,
     } as any))
     this.ring.rotation.x = -Math.PI / 2
     this.ring.position.y = 0.03
     this.ring.renderOrder = 2
     this.group.add(this.ring)
 
-    const pc = document.createElement('canvas')
-    pc.width = pc.height = 256
-    const px2 = pc.getContext('2d')!
-    const pg = px2.createRadialGradient(128, 128, 8, 128, 128, 126)
-    pg.addColorStop(0, 'rgba(139,92,246,0.55)')
-    pg.addColorStop(1, 'rgba(139,92,246,0)')
-    px2.fillStyle = pg
-    px2.fillRect(0, 0, 256, 256)
+    // the spilt light under whoever is burning — a shadow cannot ground an emitter, only
+    // its own spill can. glowTexture() is white-hot core → sodium → ember, in linear bytes.
     this.pool = new Mesh(new PlaneGeometry(9, 9), new MeshBasicMaterial({
-      map: new CanvasTexture(pc), transparent: true, opacity: 0, depthWrite: false,
-      blending: AdditiveBlending, fog: false,
+      map: glowTexture(), transparent: true, opacity: 0, depthWrite: false,
+      blending: AdditiveBlending, fog: false, toneMapped: false,
     } as any))
     this.pool.rotation.x = -Math.PI / 2
     this.pool.position.y = 0.05
@@ -113,7 +104,9 @@ export class SearchStation extends Station {
     }
 
     // ——— foreground framing figures (near-camera silhouette layer) ———
-    const fgMat = porcelain({ color: 0xeef0f8, roughness: 0.5 })
+    // near-camera framing figures: held down at smoke so they read as dark repoussoir
+    // silhouettes against the field instead of three bone-white blobs in the foreground
+    const fgMat = porcelain({ color: C.smoke, roughness: 0.6 })
     for (const [x, z, s] of [[-10.5, 13.5, 2.6], [7.5, 15.5, 3.1], [-4.4, 17.5, 2.2]] as const) {
       const fg = new Mesh(getFigurineGeometry('high'), fgMat)
       fg.position.set(x, 0, z)
@@ -124,24 +117,24 @@ export class SearchStation extends Station {
     }
 
     // atmosphere
-    const haze = makeHazeCard(0xe6e4f7, 160, 44, 0.55)
-    haze.position.set(0, 8, -46)
+    const haze = makeHazeCard(C.slate, 190, 30, 0.16)
+    haze.position.set(0, 2, -58)
     this.group.add(haze)
-    const mist = makeMist(120, 0xffffff, 0.22)
+    const mist = makeMist(120, C.slate, 0.22)
     ;(this as any).mist = mist
     this.group.add(mist)
 
     // ——— 3D type as set design ———
-    const l1 = makeText("WE DON'T SEARCH THROUGH RESUMES.", { size: 1.16, color: C.ink })
-    l1.position.set(1.5, 6.7, -15)
+    const l1 = makeText("WE DON'T SEARCH THROUGH RESUMES.", { size: 1.16, color: C.bone })
+    l1.position.set(1.5, 10.4, -15)
     l1.curveRadius = 17
     const l2 = makeGradientText('WE FIND THE RIGHT ONE.', { size: 2.0 })
-    l2.position.set(1.8, 4.4, -16.5)
+    l2.position.set(1.8, 8.0, -16.5)
     l2.curveRadius = 18
     const kicker = makeText('PRECISION · PEOPLE · PERFORMANCE', {
-      size: 0.4, color: C.ink, font: '/fonts/SpaceGrotesk.ttf', letterSpacing: 0.42, opacity: 0.5,
+      size: 0.4, color: C.smoke, font: '/fonts/SpaceGrotesk.ttf', letterSpacing: 0.42, opacity: 0.7,
     })
-    kicker.position.set(1.5, 8.35, -14)
+    kicker.position.set(1.5, 12.6, -14)
     kicker.curveRadius = 16
     ;(this as any).typeNodes = [l1, l2, kicker]
     this.group.add(l1, l2, kicker)
@@ -152,8 +145,8 @@ export class SearchStation extends Station {
       // aerial reveal — out of the vortex, the landscape of possibilities
       const u = l / 0.42
       const e = u * u * (3 - 2 * u)
-      this.w(2 - 10.5 * e, 24 - 19.1 * e, 26 - 8.5 * e, out.pos)
-      this.w(0, 0.6 + 1.0 * e, -2 * e, out.look)
+      this.w(3 - 11.5 * e, 6.4 - 1.5 * e, 25 - 7.5 * e, out.pos)
+      this.w(0, 2.4 - 0.8 * e, -2 * e, out.look)
       out.fov = 47 - 3 * e
       out.roll = 0.018 * (1 - e)
     } else {
@@ -200,7 +193,7 @@ export class SearchStation extends Station {
     // trailing ripples where the light touches
     const fu = (this.floor as any).uniforms
     if (Math.floor(time * 1.4) !== Math.floor((time - dt) * 1.4) && l > 0.15 && l < 0.8) {
-      fu.uRipple.value.set(this.beamPos.x, this.beamPos.z, time, 0.55)
+      fu.uRipple.value.set(this.beamPos.x, this.beamPos.z, time, 0.30)
     }
 
     // ——— MATCH FOUND ———
@@ -211,7 +204,7 @@ export class SearchStation extends Station {
       this.engine.flash(0.2)
       this.engine.aberrate(0.3)
       bus.emit('sfx', 'found')
-      fu.uRipple.value.set(0, 0, time, 1.1)
+      fu.uRipple.value.set(0, 0, time, 0.50)
       fu.uSquare.value.set(0, 0, 1.35, 0)
     }
     if (!found && this.foundFired && l < 0.66) {

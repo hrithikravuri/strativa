@@ -1,5 +1,5 @@
 import {
-  AdditiveBlending, BoxGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide,
+  AdditiveBlending, BoxGeometry, Color, CylinderGeometry, DoubleSide,
   EdgesGeometry, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial,
   MeshPhysicalMaterial, PlaneGeometry, Raycaster, ShaderMaterial, Vector2,
 } from 'three'
@@ -7,8 +7,8 @@ import { CamPose } from '../core/Engine'
 import { Station } from '../core/SceneManager'
 import { bus, state } from '../core/Bus'
 import {
-  getFigurineGeometry, makeFloor, makeGradientText, makeHazeCard, makeMist,
-  makeShadowCatcher, makeText, porcelain, violetGlass, C, FONT_MONO,
+  getFigurineGeometry, glass, glowTexture, makeFloor, makeGradientText, makeHazeCard, makeMist,
+  makeShadowCatcher, makeText, porcelain, C, HEAT, FONT_MONO,
 } from '../materials/Palette'
 import { Blocks } from '../ui/Blocks'
 import { SERVICES, TECH } from '../data/content'
@@ -16,9 +16,18 @@ import { SERVICES, TECH } from '../data/content'
 const FAN_TOTAL = 1.05 // radians of total spread
 const BAND_LEN = 42
 
+/** The nine beams, as CSS — the DOM band card has to match the band it is describing.
+ *  SERVICES[i].color in the content file is the old violet spectrum and is deliberately
+ *  IGNORED here: the beams are the rule-4 heat ramp, which runs out of the sodium and cools
+ *  without ever touching violet. */
+const HEAT_CSS = HEAT.map((h) => '#' + h.toString(16).padStart(6, '0'))
+
 /**
  * S9 · THE SPECTRUM — "Services & Technology" (76.5–85.5%). CLIMAX.
- * White light splits into 9 service bands; the spectrum is earned here.
+ * THE ONE COLOUR RELEASE. Everything before this chapter is carbon, ash, bone and smoke with
+ * sodium spent only on the found one; here the single bone beam hits the prism and splits
+ * into the nine — and the ramp starts IN the sodium, so the release reads as the site's own
+ * hue finally breaking open rather than as an unrelated rainbow.
  * Hover/drag widens a band (accordion); ←/→ steps; DOM card syncs.
  */
 export class SpectrumStation extends Station {
@@ -35,13 +44,14 @@ export class SpectrumStation extends Station {
   private walkers: Mesh[] = []
 
   build(): void {
-    this.floor = makeFloor(300, { grid: 0.12, cell: 3, glow: C.violet })
+    // the floor stays structural even here — the colour belongs to the beams, not the ground
+    this.floor = makeFloor(300, { grid: 0.12, cell: 3, glow: C.smoke })
     this.group.add(this.floor)
 
     // ——— the prism (3-sided cylinder = triangular prism) ———
     const useTransmission = this.engine.q.tier >= 2
     const pmat = new MeshPhysicalMaterial({
-      color: 0xe9e9fb, roughness: 0.05, metalness: 0,
+      color: C.bone, roughness: 0.05, metalness: 0,
       transmission: useTransmission ? 0.9 : 0,
       transparent: !useTransmission, opacity: useTransmission ? 1 : 0.3,
       thickness: 3.2, ior: 1.45, clearcoat: 1, clearcoatRoughness: 0.06,
@@ -55,21 +65,24 @@ export class SpectrumStation extends Station {
     // crystal edge definition — without it the silhouette blows out to a white wall
     const edges = new LineSegments(
       new EdgesGeometry(prismGeo, 12),
-      new LineBasicMaterial({ color: 0x8f96c8, transparent: true, opacity: 0.55, fog: false } as any),
+      new LineBasicMaterial({ color: C.smoke, transparent: true, opacity: 0.55, fog: false } as any),
     )
     this.prism.add(edges)
 
-    // ——— incoming white beam (from the board / king, screen-left) ———
+    // ——— the incoming beam (from the board / king, screen-left). Bone, never #ffffff:
+    // the light that is about to split is the same warm light the whole site is lit by ———
     this.beam = new Mesh(
       new BoxGeometry(26, 0.16, 0.16),
-      new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, blending: AdditiveBlending, fog: false } as any),
+      new MeshBasicMaterial({ color: C.bone, transparent: true, opacity: 0.9, blending: AdditiveBlending, fog: false, toneMapped: false } as any),
     )
     this.beam.position.set(-15, 3.4, 0)
     this.group.add(this.beam)
 
     // ——— 9 spectral bands (wedges tapering out of the prism) ———
     SERVICES.forEach((s, i) => {
-      const color = new Color(s.color)
+      // RULE 4: the nine beams are the heat ramp — #ff2e00 out of the sodium, cooling to
+      // #2b5fb8, never violet. (SERVICES[i].color is the retired violet spectrum.)
+      const color = new Color(HEAT[i])
       const geo = new PlaneGeometry(BAND_LEN, 1, 1, 1)
       geo.translate(BAND_LEN / 2, 0, 0)
       // taper: near edge pinched to 4% width → wedge
@@ -105,7 +118,9 @@ export class SpectrumStation extends Station {
             // hot core stripe decaying along the band
             float core = smoothstep(0.62, 0.5, abs(vUv.y - 0.5)) * (1.0 - vUv.x * 0.6);
             float a = head * fade * edge * shimmer * uOn * (0.94 + uHot * 0.06);
-            vec3 col = uColor * (1.15 + uHot * 0.4) + vec3(1.0) * core * 0.38;
+            // the hot core stripe is BONE, not pure white — a #ffffff core on a warm ramp
+            // reads as a blown-out sticker instead of the beam being brightest at its root
+            vec3 col = uColor * (1.15 + uHot * 0.4) + vec3(0.914, 0.880, 0.807) * core * 0.38;
             gl_FragColor = vec4(col, a);
           }`,
       })
@@ -115,10 +130,11 @@ export class SpectrumStation extends Station {
       this.fanGroup.add(mesh)
 
       const label = makeText(s.name.toUpperCase(), {
-        size: 0.86, font: FONT_MONO, color: 0xffffff, letterSpacing: 0.16, anchorX: 'left',
+        size: 0.86, font: FONT_MONO, color: C.bone, letterSpacing: 0.16, anchorX: 'left',
       })
       label.outlineWidth = 0.06
-      label.outlineColor = 0x1b2050
+      // carbon outline: the labels lie ON the lit bands, so they need the ground back
+      label.outlineColor = C.carbon
       label.outlineOpacity = 0.85
       label.rotation.x = -Math.PI / 2
       label.position.y = 0.3
@@ -130,27 +146,21 @@ export class SpectrumStation extends Station {
     this.group.add(this.fanGroup)
 
     // ——— backdrop type (framed above the prism through the whole beat) ———
-    const t1 = makeText('DIFFERENT EXPERTISE.', { size: 1.9, color: C.ink })
+    const t1 = makeText('DIFFERENT EXPERTISE.', { size: 1.9, color: C.bone })
     t1.position.set(2, 12.4, -26)
     t1.rotation.z = 0.035
-    const t2 = makeGradientText('ONE FOCUSED OUTCOME.', { size: 1.9 }, C.signal, 0xec4899)
+    // the payoff line is the only headline in the site allowed a colour ramp, and it runs
+    // sodium → amber: the hot end of the very spectrum spread out on the floor below it
+    const t2 = makeGradientText('ONE FOCUSED OUTCOME.', { size: 1.9 }, HEAT[1], HEAT[4])
     t2.position.set(4, 9.7, -26)
     t2.rotation.z = -0.03
     this.group.add(t1, t2)
 
-    // ignition flare at the split point (judge: "no emission source")
-    const fc = document.createElement('canvas')
-    fc.width = fc.height = 256
-    const fx = fc.getContext('2d')!
-    const fg = fx.createRadialGradient(128, 128, 2, 128, 128, 126)
-    fg.addColorStop(0, 'rgba(255,255,255,1)')
-    fg.addColorStop(0.25, 'rgba(255,244,235,0.8)')
-    fg.addColorStop(0.6, 'rgba(196,181,253,0.3)')
-    fg.addColorStop(1, 'rgba(196,181,253,0)')
-    fx.fillStyle = fg
-    fx.fillRect(0, 0, 256, 256)
+    // ignition flare at the split point — the emission source the split has to come FROM.
+    // The palette's glow texture is exactly this: white-hot core → sodium → ember, and it is
+    // authored in linear bytes, so it must stay an untagged canvas.
     const flare = new Mesh(new PlaneGeometry(10, 10), new MeshBasicMaterial({
-      map: new CanvasTexture(fc), transparent: true, opacity: 0, depthWrite: false,
+      map: glowTexture(), transparent: true, opacity: 0, depthWrite: false,
       blending: AdditiveBlending, fog: false, toneMapped: false,
     } as any))
     flare.position.set(2.4, 3.4, 0.5)
@@ -161,25 +171,27 @@ export class SpectrumStation extends Station {
     this.group.add(makeShadowCatcher(160, 0.12))
     // echo monoliths — smaller glass prisms receding on the horizon
     for (const [x, z, s, ry] of [[-24, -34, 0.55, 0.4], [18, -44, 0.8, 1.2], [-6, -58, 1.15, 2.1]] as const) {
-      const echo = new Mesh(new CylinderGeometry(4.4, 4.4, 7.5, 3, 1), violetGlass(0.16))
+      const echo = new Mesh(new CylinderGeometry(4.4, 4.4, 7.5, 3, 1), glass(0.16))
       echo.position.set(x, 3.75 * s, z)
       echo.scale.setScalar(s)
       echo.rotation.y = ry
       this.group.add(echo)
     }
-    const warmHaze = makeHazeCard(0xf3e4dc, 200, 60, 0.5)
+    // the air itself splits: the hot end of the ramp hangs over the warm bands, the cold end
+    // over the cool ones. This is the ONE chapter where the atmosphere is allowed a hue.
+    const warmHaze = makeHazeCard(HEAT[2], 200, 60, 0.32)
     warmHaze.position.set(28, 10, -70)
     this.group.add(warmHaze)
-    const coolHaze = makeHazeCard(0xdfe0f5, 160, 50, 0.4)
+    const coolHaze = makeHazeCard(HEAT[7], 160, 50, 0.26)
     coolHaze.position.set(-30, 8, -62)
     this.group.add(coolHaze)
-    const mist = makeMist(140, 0xfff4ee, 0.16)
+    const mist = makeMist(140, C.slate, 0.16)
     ;(this as any).mist = mist
     this.group.add(mist)
 
     // floating glass shards — foreground sparkle during the fan overview
     for (let i = 0; i < 5; i++) {
-      const shard = new Mesh(new CylinderGeometry(0.001, 0.5 + (i % 3) * 0.3, 0.9, 4), violetGlass(0.3))
+      const shard = new Mesh(new CylinderGeometry(0.001, 0.5 + (i % 3) * 0.3, 0.9, 4), glass(0.3))
       shard.position.set(6 + i * 4.5, 4 + (i % 3) * 2.2, 6 - (i % 2) * 9)
       shard.rotation.set(i, i * 2, 0)
       ;(shard as any).userData.spin = 0.1 + (i % 3) * 0.06
@@ -189,7 +201,7 @@ export class SpectrumStation extends Station {
     }
 
     // tiny team figurines walking the bands away from the prism (Blueprint S7 micro)
-    const walkerMat = porcelain({ color: 0xffffff, roughness: 0.4 })
+    const walkerMat = porcelain({ roughness: 0.4 })
     for (let i = 0; i < 12; i++) {
       const f = new Mesh(getFigurineGeometry('low'), walkerMat)
       f.scale.setScalar(0.55)
@@ -222,7 +234,7 @@ export class SpectrumStation extends Station {
         this.cardEl.querySelector('.idx')!.textContent = `SERVICE 0${i + 1} / 09`
         this.cardEl.querySelector('h3')!.textContent = s.name
         this.cardEl.querySelector('p')!.textContent = s.blurb
-        ;(this.cardEl.querySelector('.bar') as HTMLElement).style.background = s.color
+        ;(this.cardEl.querySelector('.bar') as HTMLElement).style.background = HEAT_CSS[i]
         this.cardEl.classList.add('on')
       } else {
         this.cardEl.classList.remove('on')
@@ -339,7 +351,7 @@ export function addSpectrumBlocks(blocks: Blocks): void {
     style: { left: '6vw', top: '18vh', maxWidth: '430px' },
     html: `
       <div class="kicker">09 · THE SPECTRUM — OUR SERVICES</div>
-      <h2 style="font-size: clamp(28px, 3vw, 42px)">ONE LIGHT.<br><span style="background:var(--grad-spectrum);-webkit-background-clip:text;background-clip:text;color:transparent">NINE DISCIPLINES.</span></h2>
+      <h2 style="font-size: clamp(28px, 3vw, 42px)">ONE LIGHT.<br><span style="background:linear-gradient(100deg,${HEAT_CSS[0]},${HEAT_CSS[3]},${HEAT_CSS[6]},${HEAT_CSS[8]});-webkit-background-clip:text;background-clip:text;color:transparent">NINE DISCIPLINES.</span></h2>
       <p class="lead">Hover the spectrum — every band is a Strativa practice, split from the same source: the right person.</p>
     `,
   })
