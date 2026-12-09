@@ -41,12 +41,14 @@ export const STORY = {
     lines: ["WE DON'T SEARCH.", 'WE DISCOVER.', 'WHAT MOVES BUSINESSES FORWARD.'],
     kicker: 'BEYOND SEARCH',
     lead: 'Great companies aren’t built by hiring more people. They’re built by finding the right one.',
+    side: ['PRECISION IN SELECTION.', 'EXCELLENCE IN DELIVERY.', 'IMPACT IN EVERY OUTCOME.'], // ⚠
   },
   clarity: {
     lines: ['WE LOOK DEEPER.', 'BECAUSE DETAILS MATTER.'],
     facets: ['CANDIDATE', 'SKILLS', 'EXPERIENCE', 'POTENTIAL'],
     kicker: 'PRECISION IN SELECTION',
     lead: 'Everything becomes crystal clear. The right skills. The right mindset. The right fit.',
+    side: ['RIGHT SKILLS.', 'RIGHT MINDSET.', 'RIGHT FIT.'], // ⚠
   },
   alignment: {
     lines: ['DIRECTION MATTERS.', 'SO DOES THE PERSON TAKING IT.'],

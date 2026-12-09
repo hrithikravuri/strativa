@@ -1,12 +1,12 @@
 {
-  "name": "strativa",
+  "name": "strativa-v5",
   "version": "1.0.0",
-  "description": "",
+  "description": "Strativa \u2014 From Uncertainty to Certainty (v5 cinematic build)",
   "main": "index.js",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview --port 4173"
+    "preview": "vite preview --port 4175"
   },
   "keywords": [],
   "author": "",

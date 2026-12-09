@@ -12,20 +12,20 @@ import { bus, state } from './Bus'
 interface Key { t: number; fog: number; d: number; vio: number; warm: number }
 
 const KEYS: Key[] = [
-  { t: 0.0,   fog: 0xf4f5f9, d: 0.0095, vio: 0,    warm: 0 },
-  { t: 0.32,  fog: 0xf4f5f9, d: 0.0100, vio: 0,    warm: 0 },
-  { t: 0.352, fog: 0xece7fb, d: 0.0125, vio: 0.12, warm: 0 },   // keyhole glow builds
-  { t: 0.372, fog: 0xdccef9, d: 0.0165, vio: 0.5,  warm: 0 },   // the key turns — click
-  { t: 0.392, fog: 0xc9b6f4, d: 0.0205, vio: 0.95, warm: 0 },   // PURPLE FLOOD through the door
-  { t: 0.412, fog: 0xefe9f8, d: 0.0125, vio: 0.22, warm: 0 },   // inside — the room, calm
-  { t: 0.45,  fog: 0xf4f4fa, d: 0.0105, vio: 0,    warm: 0 },
-  { t: 0.69,  fog: 0xf6f6fb, d: 0.0100, vio: 0,    warm: 0 },
-  { t: 0.712, fog: 0xfbfaff, d: 0.0085, vio: 0,    warm: 0 },   // cube-burst afterglow
-  { t: 0.737, fog: 0xf6f3f2, d: 0.0095, vio: 0,    warm: 0.25 },// prism ignition — spectrum earned
-  { t: 0.77,  fog: 0xf6f3f1, d: 0.0095, vio: 0,    warm: 0.55 },
-  { t: 0.95,  fog: 0xf4f0f3, d: 0.0100, vio: 0,    warm: 0.5 },
-  { t: 0.982, fog: 0xf2eff6, d: 0.0140, vio: 0.06, warm: 0.38 },// hold —
-  { t: 1.0,   fog: 0xf1eef6, d: 0.0175, vio: 0.10, warm: 0.3 }, // fade. end.
+  { t: 0.0,   fog: 0xf3f4f9, d: 0.0075, vio: 0,    warm: 0 },
+  { t: 0.32,  fog: 0xf3f4f9, d: 0.0080, vio: 0,    warm: 0 },
+  { t: 0.352, fog: 0xece7fb, d: 0.0105, vio: 0.12, warm: 0 },   // keyhole glow builds
+  { t: 0.372, fog: 0xdccef9, d: 0.0150, vio: 0.5,  warm: 0 },   // the key turns — click
+  { t: 0.392, fog: 0xc9b6f4, d: 0.0195, vio: 0.95, warm: 0 },   // PURPLE FLOOD through the door
+  { t: 0.412, fog: 0xefe9f8, d: 0.0105, vio: 0.22, warm: 0 },   // inside — the room, calm
+  { t: 0.45,  fog: 0xf3f3f9, d: 0.0080, vio: 0,    warm: 0 },
+  { t: 0.69,  fog: 0xf5f5fa, d: 0.0078, vio: 0,    warm: 0 },
+  { t: 0.712, fog: 0xfbfaff, d: 0.0070, vio: 0,    warm: 0 },   // cube-burst afterglow
+  { t: 0.737, fog: 0xf6f3f2, d: 0.0078, vio: 0,    warm: 0.25 },// prism ignition — spectrum earned
+  { t: 0.77,  fog: 0xf6f3f1, d: 0.0078, vio: 0,    warm: 0.55 },
+  { t: 0.95,  fog: 0xf4f0f3, d: 0.0085, vio: 0,    warm: 0.5 },
+  { t: 0.982, fog: 0xf2eff6, d: 0.0125, vio: 0.06, warm: 0.38 },// hold —
+  { t: 1.0,   fog: 0xf1eef6, d: 0.0160, vio: 0.10, warm: 0.3 }, // fade. end.
 ]
 
 const cA = new Color()

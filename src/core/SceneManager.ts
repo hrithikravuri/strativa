@@ -68,6 +68,7 @@ export class SceneManager {
       if (t >= a && (t < b || b === 1)) current = s
     }
     if (current) {
+      this.engine.target.roll = 0   // scenes opt IN to roll; it must never leak between shots
       current.camera(current.localT(t), this.engine.target)
       // station boundary = designed match-cut: snap, never swoosh across the void
       if (current.index !== this.lastIndex) {

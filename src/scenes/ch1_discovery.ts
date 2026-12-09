@@ -1,21 +1,21 @@
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, CircleGeometry, CylinderGeometry,
-  Group, Mesh, MeshBasicMaterial, PlaneGeometry, Points, PointsMaterial, SphereGeometry,
-  TorusGeometry, Vector3,
+  DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Points, PointsMaterial,
+  SphereGeometry, TorusGeometry, Vector3,
 } from 'three'
 import { CamPose } from '../core/Engine'
 import { Station } from '../core/SceneManager'
 import { bus } from '../core/Bus'
 import {
   C, FONT_MONO, chrome, dialTexture, getParticleTexture, inkMat, makeContactShadow,
-  makeFloor, makeGlowSprite, makeGradientText, makeHazeCard, makeMist, makeOrbitRing,
+  makeFloor, makeGlowSprite, makeGradientText, makeHazeCard, makeMist,
   makeShadowCatcher, makeText, nebulaTexture, porcelain, violetGlass,
 } from '../materials/Palette'
 import { Blocks } from '../ui/Blocks'
 import { HERO, STORY } from '../data/content'
 
 /** The one glowing point the telescope discovers (station-local coords). */
-const STAR = new Vector3(10, 11, -30)
+const STAR = new Vector3(10, 20, -30)
 const PIVOT = new Vector3(0, 3.3, 0)
 
 /**
@@ -38,7 +38,6 @@ export class DiscoveryStation extends Station {
   private t1!: any
   private t2!: any
   private t3!: any
-  private rings: Group[] = []
   private mist!: Mesh
   private locked = false
   private lockPulse = 0
@@ -77,8 +76,8 @@ export class DiscoveryStation extends Station {
       g.setAttribute('position', new BufferAttribute(pos, 3))
       g.setAttribute('color', new BufferAttribute(col, 3))
       const p = new Points(g, new PointsMaterial({
-        size: 0.5, vertexColors: true, map: getParticleTexture(), transparent: true,
-        opacity: 0.85, depthWrite: false, blending: AdditiveBlending, sizeAttenuation: true,
+        size: 0.62, vertexColors: true, map: getParticleTexture(), transparent: true,
+        opacity: 0.95, depthWrite: false, blending: AdditiveBlending, sizeAttenuation: true,
       }))
       p.frustumCulled = false
       return p
@@ -131,6 +130,7 @@ export class DiscoveryStation extends Station {
     this.pitch.add(lens, lensGlass, lensRing)
     // glow breathing out of the glass — visible from afar, fills the dive
     this.lensGlow = makeGlowSprite(2.6, 'rgba(214,199,255,0.95)', 'rgba(139,92,246,0.5)')
+    ;(this.lensGlow.material as MeshBasicMaterial).side = DoubleSide
     this.lensGlow.position.z = 4.0
     this.pitch.add(this.lensGlow)
     // chrome details: mid collars, focuser, eyepiece, finder, brand ring
@@ -139,8 +139,8 @@ export class DiscoveryStation extends Station {
       collar.position.z = z
       this.pitch.add(collar)
     }
-    const accent = new Mesh(new TorusGeometry(0.675, 0.022, 8, 48),
-      new MeshBasicMaterial({ color: C.indigo, fog: false, toneMapped: false } as any))
+    const accent = new Mesh(new TorusGeometry(0.75, 0.022, 8, 48),
+      new MeshBasicMaterial({ color: 0x8f88f0 }))
     accent.position.z = 2.35
     this.pitch.add(accent)
     const eyepiece = new Mesh(new CylinderGeometry(0.2, 0.26, 0.9, 24), chrome())
@@ -201,26 +201,18 @@ export class DiscoveryStation extends Station {
     }
     this.group.add(makeContactShadow(3.4, 0.3))
 
-    // orbit rings with beads — the signature garnish from the reference boards
-    const r1 = makeOrbitRing(11.5, 6, 0.46, 0.1)
-    r1.position.set(0.5, 4.2, -2)
-    const r2 = makeOrbitRing(15.5, 4, 0.6, -0.18)
-    r2.position.set(-1, 5.6, -4)
-    this.rings.push(r1, r2)
-    this.group.add(r1, r2)
-
     // ——— the story typography, living IN the space ———
     this.t1 = makeText(STORY.discovery.lines[0], { size: 2.0, color: C.ink, opacity: 0 })
     this.t1.curveRadius = 26
-    this.t1.position.set(0, 9.5, -21)
+    this.t1.position.set(0, 10.2, -21)
     this.t2 = makeGradientText(STORY.discovery.lines[1], { size: 3.0, opacity: 0 }, C.signal, C.violet)
     this.t2.curveRadius = 26
-    this.t2.position.set(0, 6.55, -21)
+    this.t2.position.set(0, 7.25, -21)
     this.t3 = makeText(STORY.discovery.lines[2], {
-      size: 0.62, color: 0x3c4166, font: FONT_MONO, letterSpacing: 0.32, opacity: 0,
+      size: 0.64, color: 0x2e3358, font: FONT_MONO, letterSpacing: 0.3, opacity: 0,
     })
     this.t3.curveRadius = 26
-    this.t3.position.set(0, 4.4, -21)
+    this.t3.position.set(0, 5.15, -21)
     this.group.add(this.t1, this.t2, this.t3)
 
     // atmosphere
@@ -237,21 +229,24 @@ export class DiscoveryStation extends Station {
       // hero three-quarter: the instrument against its own galaxy of options
       const u = ss(l / 0.58)
       out.pos.set(-8.5 + 3.9 * u, 4.9 - 0.8 * u, 13.5 - 2.7 * u).add(this.oxv())
-      out.look.set(0.2, 3.9, -1.6).add(this.oxv())
+      out.look.set(0.2, 4.4, -1.6).add(this.oxv())
       out.fov = 44
       out.roll = -0.008
     } else {
-      // the dive — ride the optical axis into the glass
+      // the dive — one continuous glide from the hero view onto the optical axis,
+      // tracing a lazy S over the instrument (the hidden monogram, again)
       const u = ss((l - 0.58) / 0.42)
-      const d = 6.2 - 5.75 * u
       const lensPos = PIVOT.clone().addScaledVector(this.aimDir, 4.15)
-      out.pos.copy(lensPos).addScaledVector(this.aimDir, d)
-        .add(this.oxv())
-      // slight lateral S-drift on approach (the hidden monogram, again)
-      out.pos.x += Math.sin(u * Math.PI) * 0.6 * (1 - u)
-      out.pos.y += Math.sin(u * Math.PI * 0.5) * 0.3 * (1 - u)
-      out.look.copy(lensPos).addScaledVector(this.aimDir, -2).add(this.oxv())
-      out.fov = 44 - 13 * u
+      const target = lensPos.clone().addScaledVector(this.aimDir, 0.4)
+      out.pos.set(
+        lerp(-4.6, target.x, u) + Math.sin(u * Math.PI) * 2.6,
+        lerp(4.1, target.y, u) + Math.sin(u * Math.PI) * 1.4,
+        lerp(10.8, target.z, u),
+      ).add(this.oxv())
+      out.look.copy(lensPos).addScaledVector(this.aimDir, -2)
+      out.look.lerpVectors(_lk.set(0.2, 4.4, -1.6), _lk2.copy(out.look), ss(Math.min(1, u * 1.6)))
+      out.look.add(this.oxv())
+      out.fov = 44 - 14 * u
       out.roll = -0.008 + u * 0.02
     }
   }
@@ -263,8 +258,6 @@ export class DiscoveryStation extends Station {
     // twinkle — two clouds breathing out of phase
     ;(this.starsA.material as PointsMaterial).opacity = 0.72 + Math.sin(time * 1.7) * 0.16
     ;(this.starsB.material as PointsMaterial).opacity = 0.6 + Math.sin(time * 2.3 + 2) * 0.22
-
-    for (const r of this.rings) r.rotation.z += dt * (r as any).userData.spin
 
     // ——— searching… searching… then the lock ———
     const seek = ss(clamp((l - 0.40) / 0.15))
@@ -285,6 +278,7 @@ export class DiscoveryStation extends Station {
     this.lockPulse = Math.max(0, this.lockPulse - dt * 0.7)
     const lp = 1 - this.lockPulse
     this.lockRing.scale.setScalar(0.4 + lp * 3.2)
+    this.lockRing.visible = this.lockPulse > 0.02
     ;(this.lockRing.material as MeshBasicMaterial).opacity = this.lockPulse * 0.85
     this.lockRing.quaternion.copy(this.engine.camera.quaternion)
 
@@ -311,6 +305,8 @@ export class DiscoveryStation extends Station {
 }
 
 const _ox = new Vector3()
+const _lk = new Vector3()
+const _lk2 = new Vector3()
 const clamp = (x: number) => Math.min(1, Math.max(0, x))
 const ss = (x: number) => x * x * (3 - 2 * x)
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u
@@ -323,7 +319,8 @@ export function addDiscoveryBlocks(blocks: Blocks): void {
     parallax: 10,
     html: `
       <div class="kicker">${STORY.discovery.kicker}</div>
-      <p class="lead" style="margin-top:0">${HERO.sub}</p>
+      <p class="lead" style="margin-top:0">${STORY.discovery.lead}</p>
+      <p style="font-size:13.5px;line-height:1.6;color:rgba(11,16,46,0.55);margin-top:10px">${HERO.sub}</p>
       <div class="cta-row">
         <button class="btn primary" data-jump="0.968">${HERO.ctaPrimary} <span class="arr">→</span></button>
         <button class="btn ghost" data-jump="0.13">${HERO.ctaGhost} <span class="arr">→</span></button>
@@ -338,7 +335,7 @@ export function addDiscoveryBlocks(blocks: Blocks): void {
     style: { right: '6vw', top: '30vh', textAlign: 'right', maxWidth: '260px' },
     html: `
       <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.26em;line-height:2.2;opacity:0.62">
-        PRECISION IN SELECTION.<br>EXCELLENCE IN DELIVERY.<br>IMPACT IN EVERY OUTCOME.
+        ${STORY.discovery.side.join('<br>')}
       </div>`,
   })
 }
